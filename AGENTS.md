@@ -62,6 +62,17 @@ Decisões travadas no documento de design, já no código:
   e elite de arquétipo próprio (o Ostensório).
 - **Pacing**: 96 a 144 s por zona, 7 a 9 encontros, no máximo dois elites seguidos.
 
+## Habilidades
+Cada classe tem mecânica própria em Q (combat.gd, `skill_q`), um rastro próprio em E e pulsos
+em R (`pulses`). O rastro de E e os pulsos vivem em `match job` dentro de `skill_e` e `pulses`;
+acrescente a classe ali em vez de criar função nova.
+Q por classe: corrente que puxa e fratura (Templário), espinho que estilhaça em três lascas
+(Sibila), corte que abre feridas e devolve vida (Flagelante), flecha que perfura e marca
+(Caça-Serafins), cone que amaldiçoa e drena os já amaldiçoados (Coveiro), açoite que deixa o
+chão em chamas (Inquisidora).
+Cada uma das 18 técnicas aponta para um efeito em `vfx.BY_JOB`. Teste: tests/skills.gd, que
+roda Q, E e R das seis classes e exige dano e efeito registrado.
+
 ## Chefes
 `signature()` em combat.gd escolhe o golpe do regente (`stats.regent`, 0 a 5 = ato). Até a fase 2
 sai o golpe de abertura; da fase 3 em diante, `late()`, mais longo e mais denso. Os nomes ficam em

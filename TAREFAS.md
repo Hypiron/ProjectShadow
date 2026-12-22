@@ -19,6 +19,7 @@ já estão no código e no AGENTS.md. O que segue é o que falta deles.
 
 ## C — vfx-pixelfx
 1. Um efeito próprio por regente, ligado ao golpe de `late()` (hoje todos usam `vfx.BOSS`).
+3. Rebalancear: as técnicas novas encurtaram os duelos de 10-24 s para 6-17 s (tests/duels.gd).
 2. ~~Impacto crítico e morte dos inimigos~~ — feito (vfx.CRIT e vfx.DEATH, slots -1 e -2).
 
 ## E — gdscript-sistemas (contratos do guia)

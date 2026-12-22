@@ -251,20 +251,69 @@ func edge(origin,dir:Vector2,power,reverse=false):
 				inflict(e,"slow",1.6)
 	if not reverse and modded("return"):reprisals.append([time+.24,dir,power*.65])
 
+# Q de cada classe. Santidade corrompida: toda técnica cobra um preço ou deixa uma marca.
 func skill_q():
 	if modded("c13"):p.mp=minf(100,p.mp+7)
 	arts.sequence+=1
 	var power=stats.get("spell",1.)
-	if job in [0,2,5]:
-		sounds.append("slam" if job==5 else "slash")
-		edge(p.pos,aim_dir,[112,0,95,0,0,109][job]*power)
-		return
-	sounds.append("bolt")
-	var count=(2 if job==3 else 0)+(1 if modded("fork") else 0)
-	for j in range(-count,count+1):
-		var dmg=[0,86,0,34,98,0][job]*power
-		if j!=0 and job!=3:dmg*=.5
-		shoot(p.pos,aim_dir.rotated(j*.225),dmg,890,21,TINT[job],"skill")
+	var area=stats.get("area",1.0)
+	match job:
+		0:
+			# Penitência: a corrente votiva puxa a fileira e frature quem chega.
+			sounds.append("slash")
+			edge(p.pos,aim_dir,112*power)
+			for e in enemies:
+				if e.hp<=0 or e.kind==5:continue
+				var off=e.pos-p.pos
+				if off.length()>300*area or absf(off.normalized().angle_to(aim_dir))>.5:continue
+				if not clear_path(p.pos,e.pos):continue
+				inflict(e,"fracture",2.2)
+				for j in 4:move_body(e,e.pos.direction_to(p.pos)*26)
+		1:
+			# Espinho de vitral: o projétil estilhaça em três lascas ao partir.
+			sounds.append("bolt")
+			shoot(p.pos,aim_dir,86*power,890,21,TINT[job],"skill")
+			for j in [-1,1]:
+				shoot(p.pos,aim_dir.rotated(j*.34),38*power,760,15,ICE,"skill")
+		2:
+			# Chaga: corte curto que abre feridas e devolve sangue ao flagelante.
+			sounds.append("slash")
+			var bled=0
+			edge(p.pos,aim_dir,95*power)
+			for e in enemies:
+				if e.hp<=0 or p.pos.distance_to(e.pos)>190*area:continue
+				if not clear_path(p.pos,e.pos):continue
+				inflict(e,"bleed",2.6)
+				bled+=1
+			heal(mini(3,bled)*4)
+		3:
+			# Flecha-pluma: perfura a fileira inteira e marca quem atravessa.
+			sounds.append("arrow")
+			for j in range(-2,3):
+				shoot(p.pos,aim_dir.rotated(j*.225),34*power,890,21,TINT[job],"skill")
+			for e in enemies:
+				if e.hp<=0 or p.pos.distance_to(e.pos)>420*area:continue
+				if absf((e.pos-p.pos).normalized().angle_to(aim_dir))<.42:inflict(e,"mark",3.)
+		4:
+			# Toque da cova: o cone amaldiçoa e drena a vida de quem já carrega a maldição.
+			sounds.append("bolt")
+			shoot(p.pos,aim_dir,98*power,890,21,TINT[job],"skill")
+			var drained=0
+			for e in enemies:
+				if e.hp<=0 or p.pos.distance_to(e.pos)>270*area:continue
+				if absf((e.pos-p.pos).normalized().angle_to(aim_dir))>.62:continue
+				if e.curse>0:
+					hit(e,34*power,SOUL)
+					drained+=1
+				else:inflict(e,"curse",2.4)
+			heal(mini(3,drained)*7)
+		5:
+			# Açoite de brasa: o arco queima e deixa o chão em chamas.
+			sounds.append("slam")
+			edge(p.pos,aim_dir,109*power)
+			var seat=p.pos+aim_dir*120
+			coat(seat,150*area,"burn",2.6)
+			blast(seat,150*area,36*power,TINT[job])
 
 func aim_point():
 	if job not in [1,3]:return p.pos
@@ -307,6 +356,12 @@ func skill_e():
 				inflict(e,"curse",2.5)
 				fx("drain",e.pos,SOUL,e.pos.distance_to(p.pos),.48,e.pos.angle_to_point(p.pos))
 			5:inflict(e,"burn",2.8)
+	match job:
+		0:arts.guard=maxf(arts.guard,2.2)
+		2:coat(center,radius,"poison",2.4)
+		3:
+			for j in 6:shoot(center,Vector2.from_angle(j*TAU/6),26*power,760,13,TINT[job],"volley")
+		5:heal(22)
 	if stats.get("oath",-1)==4:
 		aftershocks.append([center,radius,[118,146,92,134,106,84][job]*power*.6,time+.6])
 	var targets = blast(center,radius,[118,146,92,134,106,84][job]*power,tint)
@@ -359,7 +414,7 @@ func pulses(dt: float):
 	p.pulse -= dt
 	if p.pulse<=0:
 		var area = stats.get("area",1.0)
-		p.pulse = [1,0.51,1,0.26,0.51,0.51][job]
+		p.pulse = [0.62,0.51,0.44,0.26,0.51,0.51][job]
 		if job==1:
 			coat(p.pos,340*area,"freeze",.16)
 			blast(p.pos,340*area,65,ICE)
@@ -375,6 +430,16 @@ func pulses(dt: float):
 			for e in enemies:
 				if e.kind!=5 and p.pos.distance_to(e.pos)<330*area:
 					move_body(e,e.pos.direction_to(p.pos)*32)
+		elif job==0:
+			# Égide do mártir: cada pulso frature quem encosta e devolve vida ao templário.
+			coat(p.pos,300*area,"fracture",2.)
+			var struck=blast(p.pos,300*area,54,TINT[job])
+			heal(mini(3,struck)*6)
+		elif job==2:
+			# Frenesi estigmático: o sangue derramado volta em velocidade.
+			coat(p.pos,210*area,"bleed",1.6)
+			var cut=blast(p.pos,210*area,44,TINT[job])
+			heal(mini(4,cut)*5)
 		elif job==5:
 			coat(p.pos,255*area,"burn",2.)
 			blast(p.pos,255*area,39,TINT[job])

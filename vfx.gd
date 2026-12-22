@@ -14,10 +14,15 @@ const SHEETS={
  "regente":["regente",97,288,208,9,30,144,164,1.0],
  "ascensao":["ascensao",106,192,232,12,30,96,204,1.0],
  "critico":["critico",28,216,136,5,30,84,106,1.0],
- "fim":["fim",109,96,112,12,30,48,100,1.0]
+ "fim":["fim",109,96,112,12,30,48,100,1.0],
+ "chaga":["chaga",30,148,104,5,30,36,86,1.0],
+ "cova":["cova",67,184,100,7,30,36,92,1.0],
+ "brasa":["brasa",118,224,128,9,30,112,92,1.0],
+ "espinho":["espinho",91,264,112,7,30,24,96,1.0]
 }
 # Técnica de cada classe: [Q, E, R]
-const BY_JOB=[["penitencia","juizo","fe"],["vitral","inverno","inverno"],["penitencia","miasma","miasma"],["serafim","serafim","fe"],["missa","missa","missa"],["acoite","juizo","ascensao"]]
+# Técnica de cada classe: [Q, E, R]. Uma identidade visual por habilidade.
+const BY_JOB=[["penitencia","juizo","fe"],["espinho","inverno","vitral"],["chaga","miasma","penitencia"],["serafim","juizo","fe"],["cova","missa","missa"],["brasa","acoite","ascensao"]]
 # O chefe abre o combate e repete a investida com o mesmo golpe de luz.
 const BOSS="regente"
 const CRIT="critico"
