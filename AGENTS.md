@@ -62,6 +62,23 @@ Decisões travadas no documento de design, já no código:
   e elite de arquétipo próprio (o Ostensório).
 - **Pacing**: 96 a 144 s por zona, 7 a 9 encontros, no máximo dois elites seguidos.
 
+## Passivas e talentos
+Passivas de classe: `CLASS_PASSIVES` em forge.gd, três por classe, liberadas nos níveis 3, 12 e 22.
+Cada uma empurra um mod `p_<chave>` para `result.mods`; combat.gd lê esses mods em `hit` e no abate.
+Para criar uma, acrescente a linha e trate a chave nos dois lugares.
+Aba de talentos (main.gd, `talents`): mapa único com os seis ramos em roda, zoom por roda do mouse,
+teclas + e −, e botões − / Centro / +. `tree_points(b)` dá as posições de um ramo; nós fora da
+área de desenho são descartados. A coluna direita mostra o nó selecionado e as passivas da classe.
+
+## HUD
+Faixa inferior de 88 px: barras finas de vida e éter nas laterais, seis slots ao centro, barra de
+XP acima. O centro da tela fica livre. O telegraph grande continua atenuando tudo isso para 55%.
+
+## História
+`PROLOGUE` em chronicle.gd traz um parágrafo por ato, mostrado na entrada da primeira zona de cada
+ato. Os finais e as duas escolhas foram reescritos no tema. Os textos das 48 zonas ainda são os
+antigos: essa reescrita continua na trilha D de TAREFAS.md.
+
 ## Habilidades
 Cada classe tem mecânica própria em Q (combat.gd, `skill_q`), um rastro próprio em E e pulsos
 em R (`pulses`). O rastro de E e os pulsos vivem em `match job` dentro de `skill_e` e `pulses`;

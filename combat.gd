@@ -101,6 +101,7 @@ func hurt(amount: float):
 	if p.inv > 0 or p.hp <= 0:
 		return
 	if modded("c4") and p.hp<p.maxhp*.35:amount*=.82
+	if modded("p_guard") and p.hp<p.maxhp*.5:amount*=.92
 	if modded("c19") and p.moving:amount*=.9
 	if modded("c2"):p.cd[2]=maxf(0,p.cd[2]-.6)
 	var dmg = maxi(1,roundi(amount*stats.get("taken",1.0)*scale_damage))
@@ -131,6 +132,11 @@ func hit(e: Dictionary, amount: float, color: Color):
 	if e.fracture>0:amount*=1.22
 	if e.mark>0:amount*=1.16
 	var dist=e.pos.distance_to(p.pos)
+	if modded("p_slowed") and e.slow>0:amount*=1.12
+	if modded("p_marked") and e.mark>0:amount*=1.10
+	if modded("p_cursed") and e.curse>0:amount*=1.10
+	if modded("p_burning") and e.burn>0:amount*=1.10
+	if modded("p_rage") and p.hp<p.maxhp*.25:amount*=1.20
 	if modded("c0") and dist<=160:amount*=1.12
 	if modded("c3"):amount*=1.15 if e.kind==5 else .95
 	if modded("c20") and dist>=300:amount*=1.12
@@ -140,6 +146,9 @@ func hit(e: Dictionary, amount: float, color: Color):
 	var crit = randf() < minf(1.,precision+stats.get("crit",0.1)+(0.40 if job==2 and p.buff>0 else 0.0))
 	var dmg = maxi(1,roundi(amount*stats.get("atk",1.0)*(1.85 if crit else 1.0)*(1.32 if e.curse>0 else 1.0)*randf_range(0.95,1.05)))
 	e.hp = maxi(0,e.hp-dmg)
+	if e.hp<=0:
+		if modded("p_leech"):heal(6)
+		if modded("p_soul"):p.mp=minf(100,p.mp+4)
 	if crit and casts.size()<6:casts.append({slot=-1,pos=e.pos,area=.9})
 	if e.hp<=0 and casts.size()<6:casts.append({slot=-2,pos=e.pos,area=1.3 if e.kind==5 else .85})
 	if crit:

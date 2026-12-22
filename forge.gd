@@ -120,6 +120,34 @@ func earn(x):
   h.lv+=1
  if h.lv==MAX_LEVEL:h.xp=0
 
+# Passivas de classe: um dom e um preço, liberados por nível. [nome, descrição, nível, efeito]
+const CLASS_PASSIVES=[
+ [["Carne de Ferro","+12% de vida máxima, −4% de velocidade.",3,"hp"],
+  ["Voto de Dor","Receba 8% menos dano quando estiver abaixo de metade da vida.",12,"guard"],
+  ["Última Oração","Abaixo de 25% de vida, +20% de dano.",22,"rage"]],
+ [["Vitral Trincado","+10% de dano de técnicas.",3,"spell"],
+  ["Sopro Frio","Inimigos lentos sofrem +12% de dano.",12,"slowed"],
+  ["Inverno Interior","+15% de éter máximo aproveitado em recarga.",22,"ether"]],
+ [["Sangue Rápido","+8% de cadência.",3,"haste"],
+  ["Ferida Viva","Cada abate restaura 6 de vida.",12,"leech"],
+  ["Êxtase da Dor","Abaixo de 40% de vida, +15% de cadência.",22,"frenzy"]],
+ [["Olho de Pena","+6% de chance crítica.",3,"crit"],
+  ["Linha Reta","+10% de dano em alvos marcados.",12,"marked"],
+  ["Queda Longa","+12% de alcance de técnicas.",22,"area"]],
+ [["Pacto de Cova","+10% de dano a alvos amaldiçoados.",3,"cursed"],
+  ["Sepultureiro","Cada abate restaura 4 de éter.",12,"soul"],
+  ["Missa Própria","+10% de vida máxima e −6% de dano.",22,"flesh"]],
+ [["Brasa Constante","+10% de dano a alvos em chamas.",3,"burning"],
+  ["Mão que Cura","Curas que você recebe são 15% maiores.",12,"mercy"],
+  ["Sol sem Véu","+12% de dano, recebe 6% mais dano.",22,"zeal"]]
+]
+
+func class_passives():
+ var out=[]
+ for row in CLASS_PASSIVES[job]:
+  if h.lv>=row[2]:out.append(row)
+ return out
+
 func budget():
  return h.lv-1+(6 if h.ending>=0 or h.depth>0 else floori(h.zone/8.0))
 
@@ -192,6 +220,22 @@ func attributes():
   var soft=[115,300,42,115,80,74,38,38][i]
   if sum[i]>soft:sum[i]=soft+roundi((sum[i]-soft)*.4)
  var result={biome=6 if h.depth>0 else floori(h.zone/8.0),oath=h.oath,job=job,regent=(h.depth%6 if h.depth>0 else floori(h.zone/8.0)),hp=[164,116,132,124,138,157][job]+sum[1]+(h.lv-1)*4,atk=1.0+(h.lv-1)*0.018+sum[0]*.01,speed=[295,300,333,322,289,288][job]*(1+sum[7]*.01),crit=minf(.8,.09+sum[2]*.01),taken=maxf(.38,1-sum[6]*.01),haste=1+sum[4]*.01,area=1+sum[5]*.01,spell=1+sum[3]*.01,pots=4,mods=mods}
+ for row in class_passives():
+  match row[3]:
+   "hp":
+    result.hp=roundi(result.hp*1.12)
+    result.speed*=.96
+   "spell":result.spell*=1.10
+   "haste":result.haste*=1.08
+   "crit":result.crit=minf(.8,result.crit+.06)
+   "flesh":
+    result.hp=roundi(result.hp*1.10)
+    result.atk*=.94
+   "zeal":
+    result.atk*=1.12
+    result.taken*=1.06
+   "area":result.area*=1.12
+  result.mods.append("p_"+row[3])
  preload("res://relics.gd").apply(result,h.gear,KEYS)
  match h.oath:
   0:

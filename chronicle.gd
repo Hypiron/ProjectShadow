@@ -8,10 +8,19 @@ const bosses: Array = [
 	"Aurel, o Arcanjo Cego", "Santa Lúcida, a Sem Pele", "O Colosso dos Mártires",
 	"O Papa Enforcado", "A Mãe das Mil Chagas", "O Deus Sob a Luz"
 ]
-const choices: Array = ["Apagar as estrelas", "Tornar-se o Norte"]
+# Um prólogo por ato: a luz que adoece, contada em seis passos.
+const PROLOGUE: Array = [
+	"No princípio havia só a luz, e a luz tinha boca. Os deuses se cobriram com ela para que ninguém visse o que comiam. Os jardins ainda cantam.",
+	"A primeira mácula não veio de fora. Um santo sangrou durante a oração e ninguém ousou limpar. A mancha secou e virou relíquia.",
+	"A catedral aprendeu a sangrar sozinha. Os vitrais choram pelo lado de dentro, e os fiéis bebem o que escorre, chamando aquilo de graça.",
+	"A procissão não para mais. Quem morre continua andando, porque a luz não deixa deitar. As ruas estão cheias de gente que já não respira.",
+	"No altar, a carne foi enxertada na pedra. Rezar passou a doer, e doer passou a ser o modo certo de rezar.",
+	"O último véu caiu. O que havia sob a luz nunca foi um deus: era fome, e agora ela tem o nosso formato."
+]
+const choices: Array = ["Rasgar o véu", "Vestir o véu"]
 const endings: Array = [
-	"Você parte a agulha. Sob o céu negro, milhares de pessoas caem devagar, como sementes. Por três anos, nenhum navio ousa cruzar o estreito. Na quarta primavera, sua irmã acende uma fogueira na costa. Outra responde do outro lado.",
-	"Você crava a agulha no peito. Cada estrela devolve sua presa e se apaga. Só você fica no alto. Cem anos depois, marinheiros ainda acham o caminho de casa por sua luz. Uma vez por ano, um barco de casco azul sai para lhe fazer companhia."
+	"Você rasga o último véu. A luz se desfaz como pano velho e, pela primeira vez em mil anos, o céu fica escuro de verdade. Os mortos param de andar. As catedrais esfriam. Quem sobreviveu aprende a enxergar sem ser visto, e nenhum santo volta a pedir sangue. Na vila do Último Véu plantam de novo, à noite, com as mãos sujas e os olhos secos.",
+	"Você veste o véu. A fome muda de dono e passa a usar o seu rosto. Os deuses calam, porque agora há um só, e ele lembra o que é doer. Você segura a luz como quem segura um cão: firme, para que não morda. Os fiéis se ajoelham diante de algo que ainda sonha com a vila, e você reza para não esquecer o nome que tinha antes."
 ]
 
 # Local, missão, interlocutor, entrada, objetivo, saída e as três inscrições.

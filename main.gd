@@ -53,6 +53,8 @@ func _input(e):
    muted=not muted
    AudioServer.set_bus_mute(0,muted)
   elif state=="intro" and k in [KEY_ENTER,KEY_SPACE]:page("play")
+  elif state=="tree" and k in [KEY_EQUAL,KEY_KP_ADD]:zoom_tree(.25)
+  elif state=="tree" and k in [KEY_MINUS,KEY_KP_SUBTRACT]:zoom_tree(-.25)
   elif state=="hub" and k==KEY_SPACE:dash_village()
   elif state=="hub" and k in [KEY_F,KEY_V,KEY_E]:use_station(near_station())
   elif state in ["play","hub"] or state in pages:
@@ -67,6 +69,9 @@ func _input(e):
     if k==KEY_TAB:big_map=not big_map
     var idx=[KEY_Q,KEY_E,KEY_R,KEY_SPACE,KEY_F].find(k)
     if idx>=0:keys_once[idx+1]=true
+ if e is InputEventMouseButton and state=="tree" and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+  zoom_tree(.18 if e.button_index==MOUSE_BUTTON_WHEEL_UP else -.18)
+  return
  if e is InputEventMouseButton and e.button_index in [1,2]:
   if not e.pressed:
    blocked=false
@@ -124,7 +129,7 @@ func _draw():
   "bag","tree","skills","journal":
    var section=pages.find(state)
    frame(["Alforge","Constelações","Vocações","Livro de bordo"][section],JOBS[job]+"    /    Nível "+str(h.lv))
-   for i in 4:btn(["I   Equipamento","T   Passivas","B   Inscrições","J   Campanha"][i],160+245*i,133,225,page.bind(pages[i]),section==i)
+   for i in 4:btn(["I   Equipamento","T   Passivas","B   Inscrições","J   Campanha"][i],214+218*i,128,200,page.bind(pages[i]),section==i,true,36)
    match state:
     "bag":inventory()
     "tree":talents()
@@ -273,6 +278,8 @@ func classes():
 func narrative():
  var intro=state=="intro"
  frame(quest.name,"ATO "+str(act+1)+"   •   "+saga.acts[act] if not h.depth else "Além do firmamento")
+ if intro and h.zone%8==0 and not h.depth:
+  para(saga.PROLOGUE[act],640,150,940,19,Color("d8c38f"))
  label(quest.quest,640,190,26,GOLD,1020)
  label(quest.voice if intro else "Travessia",640,239,18,JADE,700)
  para(quest.story if intro else quest.after,640,294,900,21,IVORY)
@@ -409,56 +416,94 @@ func unlearn(i):
  h.nodes.erase(i)
  update_build()
 
+var tree_zoom:float=0.68
+var tree_pan:Vector2=Vector2.ZERO
+
+func zoom_tree(step):
+ tree_zoom=clampf(tree_zoom+step,0.55,1.8)
+
+func reset_tree():
+ tree_zoom=0.68
+ tree_pan=Vector2.ZERO
+
+# Aba única: os seis ramos no mesmo mapa, com zoom e arrasto.
+func tree_points(b):
+ var out=[]
+ var ang=b*TAU/6.0-PI*.5
+ var base=Vector2(470,430)+Vector2.from_angle(ang)*96
+ var side=Vector2.from_angle(ang)
+ var up=side.orthogonal()
+ for n in 24:
+  var step=n if n<8 else 8+(n-8)/4.0
+  var lane=0.0 if n<8 else ((n-8)%4-1.5)
+  out.append(base+side*(18+step*23)+up*lane*26)
+ return out
+
 func talents():
+ var zoom=tree_zoom
+ var origin=Vector2(470,430)
+ var at=func(p):return origin+(p-origin)*zoom+tree_pan
+ var learned=0
  for j in 6:
-  var count=0
-  for a in 24:
-   if node_id(j,a) in h.nodes:count+=1
-  btn(BRANCH[j]+"   "+str(count),85+j*186,188,175,focus_tree.bind(j),constellation==j,true,36)
- var b=constellation
- var col=Color.from_hsv(.083+.14*b,.48,.97)
- var coords=[Vector2(103,434),Vector2(186,434),Vector2(256,337),Vector2(256,531),Vector2(334,337),Vector2(334,531),Vector2(334,263),Vector2(334,605)]
- for row in 4:
-  for step in 4:coords.append(Vector2(437+step*100,[291,380,488,577][row]))
- for y in [337,531]:
-  draw_arc(Vector2(334,y),61,0,TAU,48,Color("352a34"),1)
- for n in 24:
-  var i=node_id(b,n)
-  var par=node_parent(i)
-  var p=coords[n]
-  if par>=0:
-   var from=coords[par%8 if par<48 else 8+(par-48)%16]
-   draw_line(from,p,col if i in h.nodes else RIM,2)
- for n in 24:
-  var i=node_id(b,n)
-  var p=coords[n]
-  var owned=i in h.nodes
-  var a=passive(i)
-  var r=27 if a[0]<0 else 19
-  var rim=col if owned else (IVORY if allowed(i) else RIM)
-  if hitbox(Rect2(p-Vector2.ONE*26,Vector2.ONE*52),learn.bind(i),unlearn.bind(i)):
-   selected_node=i
-   rim=Color.WHITE
-  draw_circle(p,r+3,BLACK)
-  draw_circle(p,r,Color("493044") if owned else BLACK)
-  draw_circle(p,r,rim,false,2)
-  if a[0]==-2:
-   draw_circle(p,r-5,rim,false,1)
-   draw_texture_rect_region(preload("res://art/crowns.png"),Rect2(p-Vector2(16,16),Vector2(32,32)),Rect2((a[1]%4)*16,(a[1]>>2)*16,16,16),Color.WHITE if owned or allowed(i) else SOFT.darkened(.4))
-  elif a[0]==-1:crest(a[1],p,36,rim)
-  else:
-   label(["AT","PV","CR","TE","CA","AL","PR","MO"][a[0]],p.x,p.y+5,14,rim,39)
-  if owned:jewel(p+Vector2(0,r),6,col)
+  for a2 in 24:
+   if node_id(j,a2) in h.nodes:learned+=1
+ for b in 6:
+  var col=Color.from_hsv(.083+.14*b,.48,.97)
+  var pts=tree_points(b)
+  for n in 24:
+   var i=node_id(b,n)
+   var par=node_parent(i)
+   if par<0:
+    draw_line(at.call(origin),at.call(pts[n]),Color(col,.35) if i in h.nodes else Color(RIM,.5),2)
+    continue
+   var pi=par%8 if par<48 else 8+(par-48)%16
+   draw_line(at.call(pts[pi]),at.call(pts[n]),col if i in h.nodes else RIM,2)
+ for b in 6:
+  var col=Color.from_hsv(.083+.14*b,.48,.97)
+  var pts=tree_points(b)
+  for n in 24:
+   var i=node_id(b,n)
+   var p=at.call(pts[n])
+   if p.x<58 or p.x>876 or p.y<212 or p.y>664:continue
+   var owned=i in h.nodes
+   var a2=passive(i)
+   var r=(14 if a2[0]<0 else 10)*zoom
+   var rim=col if owned else (IVORY if allowed(i) else RIM)
+   if hitbox(Rect2(p-Vector2.ONE*r*1.4,Vector2.ONE*r*2.8),learn.bind(i),unlearn.bind(i)):
+    selected_node=i
+    rim=Color.WHITE
+   draw_circle(p,r+2,BLACK)
+   draw_circle(p,r,Color("493044") if owned else BLACK)
+   draw_circle(p,r,rim,false,2)
+   if zoom>0.8:
+    if a2[0]==-2:draw_texture_rect_region(preload("res://art/crowns.png"),Rect2(p-Vector2.ONE*r,Vector2.ONE*r*2),Rect2((a2[1]%4)*16,(a2[1]>>2)*16,16,16),Color.WHITE if owned or allowed(i) else SOFT.darkened(.4))
+    elif a2[0]==-1:crest(a2[1],p,r*2.2,rim)
+    else:label(["AT","PV","CR","TE","CA","AL","PR","MO"][a2[0]],p.x,p.y+5*zoom,13*zoom,rim,r*3)
+ for b in 6:
+  var ang=b*TAU/6.0-PI*.5
+  var p=at.call(Vector2(470,430)+Vector2.from_angle(ang)*58)
+  label(BRANCH[b],p.x,p.y,15,Color.from_hsv(.083+.14*b,.48,.97),140)
  var i=selected_node
- var a=passive(i)
- box(810,246,376,370,Color("100f19e6"),RIM)
- label("COROA   /   1 POR RAMO" if a[0]==-2 else ("INSCRIÇÃO" if a[0]==-1 else "ATRIBUTO"),998,283,15,col)
- label(CROWNS[a[1]][0] if a[0]==-2 else (RUNES[a[1]] if a[0]==-1 else STAT[a[0]]),998,327,24,IVORY,348)
- para(CROWNS[a[1]][1] if a[0]==-2 else (INFO[a[1]] if a[0]==-1 else bonus(a[0],a[1])),998,364,330)
- label("Aprendida" if i in h.nodes else ("Outra coroa ativa" if rival(i) else ("Custa 1 ponto" if allowed(i) else "Aprenda o nó anterior")),998,463,17,JADE)
- label(str(free_points())+" livres   /   "+str(budget())+" pontos",998,508,19,GOLD)
- btn("Restituir todos",871,545,254,refund)
- label("Clique para aprender   •   Botão direito para devolver uma ponta   •   +1 por nível e por ato concluído",640,658,16,SOFT,1120)
+ var a3=passive(i)
+ panel(900,196,330,250)
+ label("COROA" if a3[0]==-2 else ("INSCRIÇÃO" if a3[0]==-1 else "ATRIBUTO"),1065,224,14,GOLD)
+ label(CROWNS[a3[1]][0] if a3[0]==-2 else (RUNES[a3[1]] if a3[0]==-1 else STAT[a3[0]]),1065,254,20,IVORY,300)
+ para(CROWNS[a3[1]][1] if a3[0]==-2 else (INFO[a3[1]] if a3[0]==-1 else bonus(a3[0],a3[1])),1065,286,296,15)
+ label("Aprendida" if i in h.nodes else ("Outra coroa ativa" if rival(i) else ("Custa 1 ponto" if allowed(i) else "Aprenda o nó anterior")),1065,406,15,JADE,300)
+ panel(900,456,330,206)
+ label("PASSIVAS DE "+JOBS[job].to_upper(),1065,484,14,GOLD,300)
+ var line=512
+ for row in CLASS_PASSIVES[job]:
+  var on=h.lv>=row[2]
+  label(row[0]+("" if on else "   Nv. "+str(row[2])),1065,line,15,IVORY if on else SOFT,300)
+  para(row[1],1065,line+18,296,13,SOFT if on else RIM)
+  line+=62
+ label(str(free_points())+" livres  /  "+str(budget())+" pontos   •   "+str(learned)+" nós",470,676,16,GOLD,520)
+ btn("−",78,180,42,zoom_tree.bind(-0.25),false,true,32)
+ btn("Centro",126,180,90,reset_tree,false,true,32)
+ btn("+",222,180,42,zoom_tree.bind(0.25),false,true,32)
+ btn("Restituir",270,180,112,refund,false,true,32)
+ label("Roda amplia  •  Clique aprende  •  Botão direito devolve",470,700,13,SOFT,520)
 
 func specialize(i):
  h.branch=i

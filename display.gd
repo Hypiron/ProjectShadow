@@ -303,74 +303,50 @@ func hud():
  if p.hp<p.maxhp*.3:
   for n in 8:draw_rect(Rect2(n*7,n*7,1280-n*14,720-n*14),Color(.65,0,.03,(.28-n*.03)*(.75+.25*sin(age*6))),false,7)
  var dim=HUD_DIMMED if big_warning() else 1.0
- draw_texture(altar,Vector2(0,566),Color(1,1,1,dim))
+ # Faixa inferior enxuta: barras finas nas laterais, seis slots ao centro.
+ draw_rect(Rect2(0,632,1280,88),Color(0,0,.02,.62*dim))
+ draw_line(Vector2(0,632),Vector2(1280,632),Color(GOLD,.35*dim),1)
  var sel=-1
  for i in 2:
-  var at=Vector2(320+640*i,649)
   var amount=int(p.mp if i else p.hp)
   var total=100 if i else p.maxhp
   var frac=clampf(float(amount)/total,0,1)
   var shade=Color("1777dc" if i else "c2173b")
-  draw_circle(at,49,BLACK)
-  for n in range(-47,48):
-   var half=sqrt(48*48-n*n)
-   var top=maxf(-half,48.-96*frac+sin(age*4+n*.15)*1.6)
-   if top>=half or frac==0:continue
-   var point=at+Vector2(n,top)
-   draw_line(point,at+Vector2(n,half),shade.darkened(.48*absf(n/48.)),1.3)
-   draw_line(point,point+Vector2(0,minf(3,half-top)),shade.lightened(.35),1.3)
-  draw_arc(at,41,3.4,4.75,24,Color(1,1,1,.36),3,true)
-  draw_arc(at,42,.3,1.25,24,Color(1,1,1,.24),2,true)
-  draw_circle(at-Vector2(24,26),4,Color(1,1,1,.55))
-  label("ÉTER" if i else "VIDA",at.x,646,13)
-  label(str(amount)+" / "+str(total),at.x,665,15,IVORY,93)
-  if i==0 and frac<.25:draw_arc(at,49,0,TAU,60,Color(RED,.55+.4*sin(age*9)),3)
+  var bx=96+i*876
+  box(bx,662,208,14,Color("0a0810dd"),Color(GOLD,.35*dim))
+  box(bx+2,664,204.0*frac,10,Color(shade,dim))
+  label(("ÉTER" if i else "VIDA")+"  "+str(amount)+" / "+str(total),bx+104,658,13,Color(IVORY,dim),208)
+  if i==0 and frac<.25:draw_rect(Rect2(bx,662,208,14),Color(RED,.5+.4*sin(age*9)),false,2)
  for j in 6:
   var x=440+80*j
-  var rect=Rect2(x-30,612,60,60)
+  var rect=Rect2(x-30,644,60,60)
   var on=rect.has_point(mouse)
   if on and not big_map:sel=j
-  icon(job,j,Vector2(x,642),60)
+  draw_rect(rect,Color(GOLD,.35*dim),false,1)
+  icon(job,j,Vector2(x,674),58,Color(1,1,1,dim))
   var cd=p.cd[j]
   if cd>.01:
    var span=[p.interval,2.,(3. if fight.modded("eclipse") else 5.)+(2. if h.oath==3 else 0.),16.,1.25,1.][j]
    var ht=60*clampf(cd/span,0,1)
-   box(x-30,672-ht,60,ht,Color("050414cc"))
-   if j>0:label("%.1f"%cd,x,650,20)
+   box(x-30,704-ht,60,ht,Color("050414cc"))
+   if j>0:label("%.1f"%cd,x,682,18,Color(IVORY,dim))
+  label(["M1","Q","E","R","Esp","F"][j],x,656,12,Color(GOLD,dim),58)
+  label(SKILLS[job][j].get_slice(" ",0) if j<4 else ("Desvio" if j==4 else "Tônico ×"+str(p.pots)),x,718,12,Color(IVORY,dim),78)
   if on:draw_rect(rect,GOLD,false,2)
-  draw_rect(rect.grow(3),Color("8a6a2c"),false,2)
-  jewel(Vector2(x,608),4,GOLD)
-  box(x-24,661,48,19,BLACK,RIM)
-  label(["M1","Q","E","R","Espaço","F"][j],x,675,13,GOLD)
-  label(SKILLS[job][j].get_slice(" ",0) if j<4 else ("Desvio" if j==4 else "Tônico ×"+str(p.pots)),x,699,14,IVORY,79)
- box(410,708,460,4,RIM)
- box(410,708,460.0 if h.lv==MAX_LEVEL else 460.0*h.xp/req_xp(),4,GOLD)
- label("I   Bolsa     T   Passivas",119,652,15)
- label("B   Vocação     P   Pactos",119,679,14,GOLD)
- label("V   Usar     G   Coletar",1161,652,15)
- label("J   Crônica     Esc   Pausa",1161,679,14,GOLD)
- for j in 3:
-  var xy=Vector2(620+20*j,594)
-  jewel(xy,9,BLACK)
-  jewel(xy,7,GOLD if j<fight.arts.charge else RIM)
-  jewel(xy,5,fight.TINT[job] if j<fight.arts.charge else BLACK)
- if fight.arts.guard>0:
-  label("Guarda  −50%",448,588,15,GOLD,159)
- if p.buff>0:
-  box(548,560,184,24,BLACK,GOLD)
-  label(SKILLS[job][3]+"   %.1f s"%p.buff,640,578,15,GOLD,180)
- if sel>=0 and state=="play":
-  var msg=DETAILS[job][sel] if sel<4 else ("Avance com breve invulnerabilidade. Cancela golpes antes do contato." if sel==4 else "Restaura 55 de vida. Restam "+str(p.pots)+" doses.")
-  var cost=[0,30 if h.oath==2 else (10 if h.oath==3 else 20),45 if h.oath==2 else 35,0,0,0][sel]
-  if sel==0:msg+=" "+fight.arts.FINISH[job]
-  if sel==1:msg+=" O primeiro acerto dá uma carga."
-  if sel==2:msg+=" "+fight.arts.RESULT[job]
-  if sel==3:msg+=" Recarrega E e garante força máxima sem consumir cargas enquanto durar."
-  box(411,361,458,228,BLACK,GOLD)
-  icon(job,sel,Vector2(445,394),42)
-  label((SKILLS[job][sel] if sel<4 else ("Desvio" if sel==4 else "Tônico"))+("   •   "+str(cost)+" de éter" if cost else ""),482,399,18,GOLD,369,0)
-  para(msg,640,442,421,16,IVORY)
-  if sel<4:label("Terceiro golpe e Q geram cargas   •   E consome",640,569,14,GOLD,442)
+ box(410,638,460,3,Color(RIM,dim))
+ box(410,638,460.0 if h.lv==MAX_LEVEL else 460.0*h.xp/req_xp(),3,Color(GOLD,dim))
+ label("I Bolsa   T Passivas   B Vocação   P Pactos",200,700,12,Color(SOFT,dim),300)
+ label("V Usar   G Coletar   J Crônica   Esc Pausa",1080,700,12,Color(SOFT,dim),300)
+ if toast>0:
+  box(146,532,988,38,Color("07070cda"))
+  label(message,640,558,16,GOLD,968)
+ if p.hp<p.maxhp*.3:
+  for n in 6:draw_rect(Rect2(n*9,n*9,1280-n*18,720-n*18),Color(.7,0,.03,(.2-n*.03)*(.7+.3*sin(age*6))),false,9)
+ if p.buff>0:label(SKILLS[job][3]+"   %.1f s"%p.buff,640,600,15,GOLD,200)
+ if sel>=0:
+  var cost=[0,20,35,0,0,0][sel]
+  panel(482,540,370,54)
+  label((SKILLS[job][sel] if sel<4 else ("Desvio" if sel==4 else "Tônico"))+("   •   "+str(cost)+" de éter" if cost else ""),667,573,17,GOLD,350)
 
 func tip():
  var R=preload("res://relics.gd")
