@@ -18,6 +18,35 @@ function ring(k,x,y,a,b=a,w=1){let v=[];for(let j=0;j<=80;j++)v.push(x+cos(T*j/8
 const ink='#100c1b',black='#080610',bone='#ffedc0',pale='#fffef0',gold='#e2aa59',rust='#935442',red='#ff4643'
 // Role = stalker, archer, crusher, seer or brood-eye. Use one habitat per atlas.
 // ink and pixel primitives from abyss.cjs. Regenerate from the parent of Nadir/.
+
+// Santidade corrompida: auréola, penas e chagas. z = ato (0 puro ... 6 fosso).
+const BLOOD='#8c0714',DARK='#4d0510'
+function halo(x,y,z,t){
+ const col=z<2?'#ffeba8':(z<4?'#ffae5a':'#e03046'),w=z>3?1:2
+ for(let j=0;j<=70;j++){
+  const g=T*j/70
+  if(z>1&&g>PI*.15&&g<PI*.15+PI*.22*z)continue
+  if(z>3&&g>PI*1.25&&g<PI*1.55)continue
+  l(col,w,x+cos(g)*13,y+sin(g)*5,x+cos(g+.09)*13,y+sin(g+.09)*5)
+ }
+ if(z>2)for(let j=0;j<4;j++){const u=x-9+j*6;r(DARK,u,y+2,2,2);r(BLOOD,u,y+4,2,3+((j+floor(t))%4))}
+}
+function plume(x,y,b,z,t){
+ const n=z>4?2:3
+ for(let j=0;j<n;j++){
+  const u=x+b*(10+j*6),v=y-7+j*7+sin(t+j)*2,len=b*(9-z)
+  p('#1a1020',u-b*3,v-6,u+b*9,v,u-b*3,v+6)
+  p(z<3?'#fff6d2':'#c7a98e',u-b,v-4,u+len,v,u-b,v+4)
+  if(z>1){l(z<3?'#e8d3a8':'#8d7566',1,u,v-3,u+len,v)
+   for(let q=0;q<z-1;q++)r(BLOOD,u+b*(2+q*2),v+1,1,2+q)}
+ }
+}
+function stigma(x,y,z){
+ for(let j=0;j<z*4;j++){
+  const u=x+((j*37)%26)-13,v=y+((j*53)%22)
+  r(DARK,u,v,3,2);r(BLOOD,u+(j%2),v+2,2,3+(j%4))
+ }
+}
 const colors=[
  '102328 174545 35736b 82bc89 9effc9',
  '2c1123 681f2b bf422d ff903e ffe798',
@@ -187,6 +216,9 @@ function beast(z,k,f){
   }
   if(k===3){ring(hi,X,Y-11,8+draw*6,8+draw*6,2);spark(X,Y-11,5+draw*4)}
  }
+ if(k!==4)for(const b of sides)plume(x+b*W,y+10,b,z,t)
+ halo(x,y-(k===4?28:15),z,t)
+ stigma(x-4,y+4,z)
 }
 const assert=require('node:assert/strict')
 for(let z=0;z<7;z++){

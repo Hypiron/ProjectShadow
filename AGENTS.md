@@ -36,12 +36,20 @@ Consultada diretamente: game-ui-ux (HUD e menus, parcial).
 godot-gdscript-headless-testing, godot-shaders, godot-animation, godot-ui-control,
 game-visuals, game-feel, rpg, roguelike, procedural-gen.
 
+## Arte dos inimigos
+tools/fauna.cjs gera art/fauna0..6 (7 habitats x 5 papéis x 48 quadros); tools/abyss.cjs gera
+art/pilgrims.png (chefes, ids 0-5 = regente do ato) e o cenário. Rodar da pasta ACIMA de Nadir/:
+`node Nadir/tools/fauna.cjs` (precisa de @napi-rs/canvas). As funções halo/plume/stigma (fauna)
+e regent (abyss) desenham auréola, asas e sangue, e a corrupção cresce com o índice do ato.
+Os geradores conferem que nada sai da célula de 224x160, então mantenha as sobreposições dentro.
+
 ## Feito
+Auréolas, asas rasgadas e chagas nos monstros e chefes (no atlas, com sangue animado no jogo),
 Atos I–VI no mapa, Sem Fim ramificado, vila jogável, perks e tooltip, nomes de classes,
 habilidades, itens e chefes, auréolas/asas/corrupção nos inimigos, aviso de vida baixa.
 
 ## Pendente
-- Sprites próprios para heróis, monstros e chefes (hoje: arte original com efeitos por cima)
+- Sprites próprios do herói (os monstros e chefes já têm auréola, asas e chagas no atlas)
 - Novas habilidades e padrões de chefe (só os nomes mudaram)
 - Textos de missões e narrativa no tema
 - Cadáveres e podridão nos mapas de combate

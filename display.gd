@@ -414,20 +414,12 @@ func avatar(loc,offset):
 
 func sanctity(u,loc):
  var rot=1.0 if h.depth else act/5.0
- var boss=u.kind==5
- var top=loc-Vector2(0,150 if boss else 78)
- var halo=Color("fff0a8").lerp(Color("c2101f"),rot)
- var size=34.0 if boss else 13.0
- draw_arc(top,size,age*.6,age*.6+TAU*(1.0-rot*.35),28,halo,4 if boss else 2)
- if boss:
-  for side in [-1,1]:
-   for i in 7:
-    var root=loc+Vector2(side*18,-92+i*6)
-    var tip=root+Vector2(side*(105-i*9),-58+i*17+sin(age*2+i)*5)
-    draw_line(root,tip,Color(halo,.55),7-i*.6)
-    if rot>.3:draw_line(tip,tip+Vector2(0,8+fposmod(age*22+i*9,24)),Color(.55,0,.04,.85),3)
-  for i in 10:draw_line(top,top+Vector2.from_angle(i*TAU/10+age*.3)*(size+22),Color(halo,.3),2)
- elif rot>.3:
+ if rot<=0:return
+ if u.kind==5:
+  for i in 7:
+   var f=fposmod(age*.7+i*.14,1.0)
+   draw_rect(Rect2(loc+Vector2(-52+i*17,-132+f*120),Vector2(3,7+i%3*4)),Color(.56,0,.04,(1.0-f)*rot))
+ else:
   for i in 3:
    var f=fposmod(age*.9+i*.33+u.id*.17,1.0)
-   draw_rect(Rect2(loc+Vector2(-14+i*14,-48+f*48),Vector2(3,5)),Color(.6,0,.04,1.0-f))
+   draw_rect(Rect2(loc+Vector2(-13+i*13,-44+f*44),Vector2(2,5)),Color(.6,0,.04,(1.0-f)*rot))

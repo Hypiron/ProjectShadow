@@ -18,6 +18,38 @@ function ring(k,x,y,a,b=a,w=1){let v=[];for(let j=0;j<=80;j++)v.push(x+cos(T*j/8
 const ink='#100c1b',black='#080610',bone='#ffedc0',pale='#fffef0',gold='#e2aa59',rust='#935442',red='#ff4643'
 const palettes=[
 '11222c 214151 3c7774 7aa983 abffd0','341627 772534 ce4937 fb9760 fff2a9','392330 6c4042 b68967 e4c593 ffffcc','141936 263b66 3b709d 75d1ef d9fdff','340f26 681539 b62a55 f46861 ffd195','211431 443064 775895 c288a4 ffd768','27152d 54213c a2324d db7254 ffec98','191332 342453 71518d b595d0 75fff5','271929 533948 966058 e99a58 fff27b','09202a 103b40 287765 73c98f d4ff77','151731 343452 58549e b393df ff74f7','180e2e 411a5a 773978 b78290 f6abfd'].map(q=>q.split(' ').map(k=>'#'+k))
+// Santidade corrompida dos regentes: auréola partida, asas e sangue. id 0-5 = chefe do ato.
+const BLOOD='#8c0714',DARKB='#4a0510'
+function regent(id,x,y,t,prep){
+ if(id>5)return
+ const z=id,col=z<2?'#ffeba8':(z<4?'#ffb15c':'#e03046')
+ for(let j=0;j<=80;j++){
+  const g=T*j/80
+  if(z>1&&g>PI*.18&&g<PI*.18+PI*.2*z)continue
+  if(z>3&&g>PI*1.3&&g<PI*1.62)continue
+  l(col,z>3?2:3,x+cos(g)*23,y+sin(g)*9,x+cos(g+.08)*23,y+sin(g+.08)*9)
+ }
+ for(const b of sides){
+  const sx=x+b*13,sy=y+30+prep*3
+  const n=7-floor(z/2)
+  for(let j=0;j<n;j++){
+   const ang=-.95+j*(1.5/n)+sin(t+j*.6)*.05
+   const len=(40-z*3)*(1-j*.055)
+   const ux=sx+b*cos(ang)*18,uy=sy+sin(ang)*14
+   const tx=sx+b*cos(ang)*len,ty=sy+sin(ang)*len*1.15-6
+   p('#170d1c',ux-b*5,uy-7,tx+b*3,ty-3,tx,ty+5,ux-b*4,uy+7)
+   p(z<3?'#fff7d8':'#c6a88c',ux-b*3,uy-5,tx+b*1,ty-2,tx-b*1,ty+3,ux-b*2,uy+5)
+   l(z<3?'#e9d5ac':'#8a7264',1,ux,uy-2,tx,ty)
+   for(let q=0;q<z;q++)r(BLOOD,tx-b*(2+q*3),ty+2+q,1,3+q*2)
+  }
+  p('#170d1c',sx-b*7,sy-9,sx+b*7,sy-5,sx+b*5,sy+9,sx-b*6,sy+8)
+  p(z<3?'#e9d5ac':'#8a7264',sx-b*5,sy-6,sx+b*4,sy-4,sx+b*3,sy+6,sx-b*4,sy+5)
+ }
+ for(let j=0;j<z*7;j++){
+  const u=x+((j*41)%44)-22,v=y+34+((j*59)%46)
+  r(DARKB,u,v,3,2);r(BLOOD,u+(j%2),v+2,2,4+(j%5))
+ }
+}
 function monster(id,f){
  const [shade,base,mid,lit,fire]=palettes[id],big=id<6||id===11,run=f>=8&&f<24,
  t=f<8?f*T/8:run?(f-8)*T/16:(f-24)*PI/23,a=f<24?0:(f-24)/23,
@@ -102,6 +134,7 @@ function monster(id,f){
  e(ink,bx,by,s*.72+2);e(lit,bx,by,s*.7);if([4,6,9,5,11].includes(id))claw(bx,by,b,4)
  if(![0,6,7,8].includes(id)){let u=bx+4*b,v=by-9-3*w;e(base,u,v,5+5*prep);e(fire,u,v,3+4*prep);glint(u,v,3+5*hit)}
  }
+ regent(id,x,y-h*.52,t,prep)
 }
 const actors=page(12*224,48*160)
 for(let i=0;i<12;i++)for(let f=0;f<48;f++){ox=f%12*224+112;oy=(i*4+floor(f/12))*160+152;monster(i,f)}
