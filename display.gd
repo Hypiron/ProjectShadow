@@ -23,6 +23,19 @@ func box(x,y,w,b,col,outline=null):
  if outline!=null:draw_rect(ar,outline,false,1.0)
  return ar
 
+# Painel do tema: pedra escura, filete de ouro e cantos chanfrados.
+func panel(x,y,w,b,col=Color("0d0a12f2"),edge=null):
+ var c=GOLD if edge==null else edge
+ var k=9.0
+ var pts=PackedVector2Array([Vector2(x+k,y),Vector2(x+w-k,y),Vector2(x+w,y+k),Vector2(x+w,y+b-k),Vector2(x+w-k,y+b),Vector2(x+k,y+b),Vector2(x,y+b-k),Vector2(x,y+k)])
+ draw_colored_polygon(pts,col)
+ draw_rect(Rect2(x+2,y+2,w-4,14),Color(c,.07))
+ var loop=PackedVector2Array(pts)
+ loop.append(pts[0])
+ draw_polyline(loop,Color(c,.62),2)
+ draw_polyline(loop,Color(0,0,0,.5),1)
+ return Rect2(x,y,w,b)
+
 func label(s,x,y,size=17,col=IVORY,width=550,align=1):
  var pos=Vector2(x-width*align*.5,y)
  draw_string(font,pos+Vector2(1,2),str(s),align,width,size,Color(0,0,0,.92))
@@ -49,23 +62,27 @@ func hitbox(ar,fn,alt=null):
 func btn(s,x,y,w,fn,active=false,enabled=true,ht=42):
  var ar=Rect2(x,y,w,ht)
  var over=hitbox(ar,fn) if enabled else false
- var bg=Color("603134") if over else (Color("49202b") if active else Color("17151e"))
- box(x,y,w,ht,bg,GOLD if active or over else RIM)
+ var tone=Color("6a2f31") if over else (Color("4a2030") if active else Color("161320"))
+ if not enabled:tone=Color("120f17")
+ panel(x,y,w,ht,tone,GOLD if active or over else (RIM if enabled else Color("2a2430")))
+ draw_rect(Rect2(x+3,y+3,w-6,roundi(ht*.42)),Color(1,1,1,.05))
+ if enabled:draw_rect(Rect2(x+3,y+ht-5,w-6,2),Color(GOLD,.5 if active or over else .16))
  if active or over:
   jewel(Vector2(x,y+ht*.5),5,GOLD)
   jewel(Vector2(x+w,y+ht*.5),5,GOLD)
- label(s,x+w*.5,y+ht*.5+6,16,IVORY if enabled else Color("7e7370"),w-9)
+ label(s,x+w*.5,y+ht*.5+6,16,IVORY if enabled else Color("6d6469"),w-14)
 
 func frame(title,cap):
- box(0,0,1280,720,Color(0,0,.02,.76))
- box(45,28,1190,664,Color("0c0b13fa"),RIM)
- box(51,34,1178,652,Color.TRANSPARENT,Color("463333"))
- for x in [51,1229]:
-  for y in [34,686]:jewel(Vector2(x,y),8,GOLD)
- label(title,85,87,31,IVORY,595,0)
- label(cap,1060,84,16,GOLD,490,2)
- btn("Voltar",1085,55,112,back)
- border(117,640,552)
+ box(0,0,1280,720,Color(0,0,.02,.8))
+ panel(45,28,1190,664,Color("0b0810fb"))
+ draw_rect(Rect2(45,28,1190,96),Color(GOLD,.05))
+ draw_rect(Rect2(55,38,1170,644),Color("4a3340"),false,1)
+ for x in [55,1225]:
+  for y in [38,682]:jewel(Vector2(x,y),7,GOLD)
+ label(title,85,90,31,IVORY,595,0)
+ label(cap,1052,86,16,GOLD,480,2)
+ btn("Voltar",1085,50,112,back,false,true,38)
+ border(120,640,560)
 
 func iso(at):return Vector2(at.x,at.y*.55)
 var fauna_texture:Texture2D

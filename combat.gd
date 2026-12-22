@@ -140,6 +140,8 @@ func hit(e: Dictionary, amount: float, color: Color):
 	var crit = randf() < minf(1.,precision+stats.get("crit",0.1)+(0.40 if job==2 and p.buff>0 else 0.0))
 	var dmg = maxi(1,roundi(amount*stats.get("atk",1.0)*(1.85 if crit else 1.0)*(1.32 if e.curse>0 else 1.0)*randf_range(0.95,1.05)))
 	e.hp = maxi(0,e.hp-dmg)
+	if crit and casts.size()<6:casts.append({slot=-1,pos=e.pos,area=.9})
+	if e.hp<=0 and casts.size()<6:casts.append({slot=-2,pos=e.pos,area=1.3 if e.kind==5 else .85})
 	if crit:
 		if proc(9,1.):p.mp=minf(100,p.mp+6)
 		if e.hp>0 and proc(1,5.):inflict(e,"fracture",1.4)

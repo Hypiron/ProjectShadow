@@ -6,7 +6,7 @@ os de mesma letra mexem nos mesmos arquivos e vão em sequência. O revisor fech
 ## A — pixel-artista
 1. Sprites próprios do herói: as seis classes com a mesma corrupção dos monstros (auréola, penas,
    chagas) nos atlas turn*.png e portraits.png, via tools/abyss.cjs.
-2. Moradores e corpos da vila mais variados: hoje repetem o mesmo desenho (tools/village_art.py).
+2. ~~Moradores e corpos da vila variados~~ — feito.
 
 ## B — gdscript-sistemas
 1. Padrões de ataque novos para os seis chefes, um por ato, acompanhando o tema: investida de luz,
@@ -17,7 +17,7 @@ os de mesma letra mexem nos mesmos arquivos e vão em sequência. O revisor fech
 ## C — vfx-pixelfx
 1. Um efeito próprio por chefe, ligado ao padrão novo que o agente B criar (combinar antes o nome
    do slot na fila `casts`).
-2. Efeitos de impacto e de morte dos inimigos comuns, hoje ainda desenhados só por código.
+2. ~~Impacto crítico e morte dos inimigos~~ — feito (vfx.CRIT e vfx.DEATH, slots -1 e -2).
 
 ## D — narrativa
 1. Reescrever as 48 zonas de chronicle.gd no tema: do jardim de luz do Ato I à ruína do Ato VI.

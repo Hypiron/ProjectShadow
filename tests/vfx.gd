@@ -11,7 +11,7 @@ func _init():
   assert(g.vfx.live.size()>0)
  for i in 8:await process_frame
  if DisplayServer.get_name()!="headless":root.get_texture().get_image().save_png("/tmp/v.png")
- g.fight.casts.append({slot=0,pos=g.fight.p.pos,area=1.3})
+ for s2 in [0,-1,-2]:g.fight.casts.append({slot=s2,pos=g.fight.p.pos,area=1.0})
  for i in 4:await process_frame
  assert(g.vfx.live.size()>0)
  for id in g.vfx.SHEETS:

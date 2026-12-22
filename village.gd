@@ -54,8 +54,8 @@ func draw(g,hero,stage):
  for i in range(1,SPOTS.size()):things.append([SPOTS[i][1]+Vector2(0,-30),"house"+str(i-1),3.0])
  for i in HOMES.size():things.append([HOMES[i],"house"+str((i+2)%5),2.6])
  for i in 40:things.append([Vector2(60+(i%2)*2680-(i%2)*(i%5)*25+(i%5)*25,120+i*66),"tree",2.2])
- for i in roundi(12*(1-t)):things.append([Vector2(900+i*91%1000+sin(age*.5+i)*60,1500+i*137%600),"npc",2.0])
- for i in stage*7:things.append([Vector2(300+i*613%2200,500+i*389%2000),"corpse",1.6])
+ for i in roundi(14*(1-t)):things.append([Vector2(820+i*91%1200+sin(age*.5+i)*60,1420+i*137%700),"npc"+str(i%4),2.0])
+ for i in stage*7:things.append([Vector2(300+i*613%2200,500+i*389%2000),"corpse"+str(i%3),1.6])
  things.sort_custom(func(a,b):return a[0].y<b[0].y)
  var shown=[]
  for e in things:
@@ -63,7 +63,7 @@ func draw(g,hero,stage):
   if view.has_point(e[3]):shown.append(e)
  # sombras projetadas
  for e in shown:
-  if e[1]=="corpse" or e[1]=="hero":continue
+  if e[1].begins_with("corpse") or e[1]=="hero":continue
   g.draw_set_transform_matrix(Transform2D(Vector2(1,0),Vector2(-.65,.3),e[3]))
   g.draw_texture_rect(art(e[1]+"_0"),Rect2(Vector2(-48,-108)*e[2],Vector2(96,112)*e[2]),false,Color(0,0,0,.36))
  g.draw_set_transform(Vector2.ZERO)

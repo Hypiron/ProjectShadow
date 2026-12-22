@@ -49,9 +49,14 @@ As seis classes têm efeito em Q, E e R, e os chefes tocam `vfx.BOSS` ao liberar
 (combat.gd enfileira slot 0 em release()). Paletas em uso: dourada (sagrado), sangue,
 pálida (gelo) e podridão. Licença MIT em art/vfx.
 
+## Interface
+`panel()` em display.gd é a base de toda caixa: cantos chanfrados, filete de ouro e brilho no topo.
+`btn()` e `frame()` já usam. Para qualquer painel novo use `panel`, nunca `box` cru, e mantenha
+texto em IVORY sobre fundo escuro, GOLD só para destaque e títulos.
+
 ## Skills consultadas
 Pacote: `npx skills add gamedev-skills/awesome-gamedev-agent-skills`. Revisar antes de usar.
-Consultada diretamente: game-ui-ux (HUD e menus, parcial) e pixelfx (efeitos; ver acima).
+Consultada diretamente: game-ui-ux e frontend-design (interface) e pixelfx (efeitos; ver acima).
 Úteis para as próximas etapas (instaladas, ainda não aplicadas a fundo): godot-gdscript,
 godot-gdscript-headless-testing, godot-shaders, godot-animation, godot-ui-control,
 game-visuals, game-feel, rpg, roguelike, procedural-gen.
@@ -64,7 +69,9 @@ e regent (abyss) desenham auréola, asas e sangue, e a corrupção cresce com o 
 Os geradores conferem que nada sai da célula de 224x160, então mantenha as sobreposições dentro.
 
 ## Feito
-Efeitos de pixelfx em Q, E e R das seis classes e no ataque dos chefes,
+Interface refeita (painel chanfrado, botões e molduras), moradores e corpos da vila variados,
+efeito de crítico e de morte dos inimigos,
+efeitos de pixelfx em Q, E e R das seis classes e no ataque dos chefes,
 sangue e corpos no chão dos mapas de combate (land.gd, `_rot`, crescendo por ato),
 Auréolas, asas rasgadas e chagas nos monstros e chefes (no atlas, com sangue animado no jogo),
 Atos I–VI no mapa, Sem Fim ramificado, vila jogável, perks e tooltip, nomes de classes,
@@ -79,4 +86,3 @@ câmera e qualquer reset desloca o resto da cena. Use polígonos, como `_pool`.
 - Sprites próprios do herói (os monstros e chefes já têm auréola, asas e chagas no atlas)
 - Padrões e ataques novos de chefe
 - Textos de missões e narrativa no tema
-- Moradores e corpos da vila mais variados

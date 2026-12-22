@@ -31,9 +31,11 @@ def gore(d,r,n,area):
     for _ in range(n):
         x,y=r.randint(area[0],area[2]),r.randint(area[1],area[3]); c=r.choice([(128,10,22),(88,4,18),(158,22,28)])
         d.line([x,y,x,y+r.randint(3,11)],c); d.ellipse([x-2,y-1,x+2,y+1],c)
-def save(name,fn):
+def save(name,fn=None):
     for bad in(0,1):
-        r=random.Random(name); im=Image.new('RGBA',(96,112)); d=D.Draw(im); fn(d,r,bad); outline(im).save(f'{OUT}{name}_{bad}.png')
+        r=random.Random(name); im=Image.new('RGBA',(96,112)); d=D.Draw(im)
+        (fn or (lambda d,r,b:draw_kind(name,d,r,b)))(d,r,bad)
+        outline(im).save(f'{OUT}{name}_{bad}.png')
 stone=lambda b:(78,62,74) if b else (196,184,160)
 gold=lambda b:(128,86,48) if b else (232,184,76)
 glass=lambda b:(196,24,32) if b else (255,218,110)
@@ -83,18 +85,58 @@ def tree(d,r,b):
             if n:
                 d.line([x,y,x+dx,y+dy],t,n); br(x+dx,y+dy,dx*.6-7,dy*.75,n-1); br(x+dx,y+dy,dx*.6+7,dy*.75,n-1)
         br(48,62,0,-22,4); gore(d,r,9,(20,30,76,60)); d.line([28,38,28,62],(120,100,90)); skull(d,25,62)
-def npc(d,r,b):
-    c=(92,40,52) if b else (228,218,190); l,m,s=tones(c)
-    d.polygon([(48,70),(37,106),(59,106)],m); d.polygon([(48,70),(37,106),(44,106)],l); d.polygon([(48,70),(59,106),(53,106)],s)
-    d.ellipse([39,60,57,80],m); d.ellipse([43,65,53,77],(136,150,126) if b else (226,176,146)); d.point([(46,70),(50,70)],(20,6,12)); d.line([41,86,55,86],gold(b),2)
-    if b:gore(d,r,8,(42,72,54,100))
-def corpse(d,r,b):
-    d.ellipse([14,88,82,110],(84,4,18)); d.ellipse([24,93,70,106],(120,8,22))
-    d.polygon([(30,94),(58,90),(64,102),(34,104)],(70,50,66)); d.line([60,96,78,104],(96,80,86),5); d.line([34,94,18,88],(150,140,120),4)
-    for x in(42,47,52):d.arc([x-4,90,x+4,102],180,360,(220,208,180))
-    skull(d,24,91); d.line([52,96,66,72],(170,176,190),2); d.line([59,78,68,82],(128,86,48),2); gore(d,r,9,(20,90,76,102))
+def npc(v):
+    def f(d,r,b):
+        t=b*1.0
+        robe=mix([(238,230,206),(198,178,216),(178,202,216),(222,198,170)][v],[(74,28,38),(52,30,64),(36,48,66),(62,40,30)][v],t)
+        l,m,sh=tones(robe)
+        base=96 if v!=3 else 102
+        d.polygon([(48,56),(33,base),(63,base)],m); d.polygon([(48,56),(33,base),(43,base)],l); d.polygon([(48,56),(63,base),(55,base)],sh)
+        d.rectangle([33,base,63,base+7],mix(m,(0,0,0),.4))
+        skin=mix((226,180,150),(132,146,124),t)
+        d.ellipse([40,52,56,70],skin)
+        if v in (0,2):
+            d.polygon([(48,42),(35,70),(61,70)],sh); d.polygon([(48,45),(40,66),(56,66)],m); d.ellipse([42,56,54,70],mix(skin,(0,0,0),.35))
+        else:
+            d.ellipse([39,47,57,62],[(96,70,48),(62,48,40),(178,152,98),(50,40,44)][v])
+        d.point([(44,61),(51,61)],(26,10,16))
+        d.line([34,74,30,88],mix(skin,(0,0,0),.18),3); d.line([62,74,66,88],mix(skin,(0,0,0),.18),3)
+        if v==1:
+            d.line([48,68,48,96],gold(b),2); d.ellipse([43,64,53,74],gold(b)); d.ellipse([46,67,50,71],mix((255,246,200),(130,8,18),t))
+        if v==2:
+            d.line([67,56,67,104],(98,72,50),3); d.ellipse([61,48,73,60],gold(b)); d.ellipse([64,51,70,57],mix((255,244,196),(120,8,18),t))
+        if v==3:
+            d.rectangle([29,70,45,88],(118,90,58)); d.rectangle([31,72,43,86],(232,222,194))
+            for y in range(75,86,3):d.line([33,y,41,y],(152,142,122))
+        if t>.4:
+            for j in range(int(t*5)):d.line([42+j*4,70,41+j*4,84],(142,12,24),2)
+            gore(d,r,6,(36,72,60,100))
+    return f
+
+def corpse(v):
+    def f(d,r,b):
+        d.ellipse([12,86,84,110],(78,4,16)); d.ellipse([22,91,72,106],(116,8,22))
+        if v==0:
+            d.polygon([(30,94),(58,90),(64,102),(34,104)],(70,50,66)); d.line([60,96,78,104],(96,80,86),5)
+            for x in(42,47,52):d.arc([x-4,90,x+4,102],180,360,(220,208,180))
+            skull(d,24,91); d.line([52,96,66,72],(170,176,190),2); d.line([59,78,68,82],(128,86,48),2)
+        elif v==1:
+            d.polygon([(26,100),(46,86),(62,92),(58,106),(30,106)],(58,42,70)); d.polygon([(26,100),(40,88),(42,104)],(84,66,98))
+            d.ellipse([58,82,72,96],(208,194,166)); d.point([(62,88),(67,88)],(24,8,14)); d.line([61,94,69,94],(122,24,30))
+            for x in range(30,52,6):d.line([x,92,x+2,104],(152,20,28),2)
+            d.line([24,104,10,96],(196,182,156),4)
+        else:
+            d.polygon([(22,104),(70,98),(66,108),(26,110)],(44,34,48))
+            for x in range(28,64,7):d.line([x,99,x+1,108],(214,202,176),3)
+            skull(d,56,92); d.ellipse([30,94,40,102],(196,182,156)); d.line([40,98,52,96],(170,156,132),3)
+            for j in range(5):d.line([24+j*9,110,22+j*9,103],(132,10,22),2)
+        gore(d,r,11,(16,86,80,104))
+    return f
+
 for k in range(5):save(f'house{k}',house(k))
-for n,f in dict(god=god,gate=gate,tree=tree,npc=npc,corpse=corpse).items():save(n,f)
+for n,f in dict(god=god,gate=gate,tree=tree).items():save(n,f)
+for v in range(4):save(f'npc{v}',npc(v))
+for v in range(3):save(f'corpse{v}',corpse(v))
 # piso: pedra (s) e relva (g)
 for kind,cols in(('s',((176,162,132),(58,42,48))),('g',((96,128,70),(36,24,28)))):
     for b in(0,1):

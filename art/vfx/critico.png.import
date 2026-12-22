@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b6lreqhtvd6ni"
-path="res://.godot/imported/corpse_1.png-6e1fbee59d0a30596b6bea930400b26c.ctex"
+uid="uid://b8qidwfrkwkul"
+path="res://.godot/imported/critico.png-2bf2cef66015ee0b75605bb71e9b0a07.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/village/corpse_1.png"
-dest_files=["res://.godot/imported/corpse_1.png-6e1fbee59d0a30596b6bea930400b26c.ctex"]
+source_file="res://art/vfx/critico.png"
+dest_files=["res://.godot/imported/critico.png-2bf2cef66015ee0b75605bb71e9b0a07.ctex"]
 
 [params]
 

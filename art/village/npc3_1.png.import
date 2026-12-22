@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bpetstcymvkrb"
-path="res://.godot/imported/npc_1.png-477ed2c6bd39ab8f79774a8c9c4852e4.ctex"
+uid="uid://bmxdyccnv8qrt"
+path="res://.godot/imported/npc3_1.png-ecfde176214dc9be54307f446a203537.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/village/npc_1.png"
-dest_files=["res://.godot/imported/npc_1.png-477ed2c6bd39ab8f79774a8c9c4852e4.ctex"]
+source_file="res://art/village/npc3_1.png"
+dest_files=["res://.godot/imported/npc3_1.png-ecfde176214dc9be54307f446a203537.ctex"]
 
 [params]
 

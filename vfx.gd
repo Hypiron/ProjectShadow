@@ -12,12 +12,16 @@ const SHEETS={
  "vitral":["vitral",91,264,112,7,30,24,96,1.0],
  "acoite":["acoite",61,208,112,6,30,80,92,1.0],
  "regente":["regente",97,288,208,9,30,144,164,1.0],
- "ascensao":["ascensao",106,192,232,12,30,96,204,1.0]
+ "ascensao":["ascensao",106,192,232,12,30,96,204,1.0],
+ "critico":["critico",28,216,136,5,30,84,106,1.0],
+ "fim":["fim",109,96,112,12,30,48,100,1.0]
 }
 # Técnica de cada classe: [Q, E, R]
 const BY_JOB=[["penitencia","juizo","fe"],["vitral","inverno","inverno"],["penitencia","miasma","miasma"],["serafim","serafim","fe"],["missa","missa","missa"],["acoite","juizo","ascensao"]]
 # O chefe abre o combate e repete a investida com o mesmo golpe de luz.
 const BOSS="regente"
+const CRIT="critico"
+const DEATH="fim"
 var live=[]
 var cache={}
 
