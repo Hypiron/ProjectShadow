@@ -1,0 +1,389 @@
+extends "res://journey.gd"
+const GOLD=Color("d7af70")
+const IVORY=Color("f3e4c9")
+const SOFT=Color("bcb3b2")
+const RIM=Color("795a3d")
+const BLACK=Color("090911")
+const JADE=Color("84ead6")
+const RED=Color("ff8778")
+const CENTER=Vector2(640,360)
+var font:Font
+var actors:Texture2D
+var icons:Texture2D
+var sky:Texture2D
+var rects=[]
+var hover_obj=null
+var hover_index=-1
+var hover_tree=-1
+var tooltip_slot=true
+
+func box(x,y,w,b,col,outline=null):
+ var ar=Rect2(x,y,w,b)
+ draw_rect(ar,col)
+ if outline!=null:draw_rect(ar,outline,false,1.0)
+ return ar
+
+func label(s,x,y,size=17,col=IVORY,width=550,align=1):
+ var pos=Vector2(x-width*align*.5,y)
+ draw_string(font,pos+Vector2(1,2),str(s),align,width,size,Color(0,0,0,.92))
+ draw_string(font,pos,str(s),align,width,size,col)
+
+func para(s,x,y,w,sz=17,col=SOFT):
+ draw_multiline_string(font,Vector2(x-w/2.0,y),s,HORIZONTAL_ALIGNMENT_CENTER,w,sz,-1,col)
+
+func jewel(p,r,col):
+ draw_colored_polygon(PackedVector2Array([p+Vector2.UP*r,p+Vector2.RIGHT*r,p+Vector2.DOWN*r,p+Vector2.LEFT*r]),col)
+ draw_colored_polygon(PackedVector2Array([p+Vector2.RIGHT*r,p+Vector2.DOWN*r,p+Vector2.LEFT*r]),Color(0,0,0,.4))
+
+func border(y,x=640,w=490):
+ draw_line(Vector2(x-w,y),Vector2(x+w,y),RIM)
+ for a in [-1,1]:
+  jewel(Vector2(x+a*w,y),4,GOLD)
+ jewel(Vector2(x,y),8,BLACK)
+ jewel(Vector2(x,y),5,GOLD)
+
+func hitbox(ar,fn,alt=null):
+ rects.append([ar,fn,alt])
+ return ar.has_point(mouse)
+
+func btn(s,x,y,w,fn,active=false,enabled=true,ht=42):
+ var ar=Rect2(x,y,w,ht)
+ var over=hitbox(ar,fn) if enabled else false
+ var bg=Color("603134") if over else (Color("49202b") if active else Color("17151e"))
+ box(x,y,w,ht,bg,GOLD if active or over else RIM)
+ if active or over:
+  jewel(Vector2(x,y+ht*.5),5,GOLD)
+  jewel(Vector2(x+w,y+ht*.5),5,GOLD)
+ label(s,x+w*.5,y+ht*.5+6,16,IVORY if enabled else Color("7e7370"),w-9)
+
+func frame(title,cap):
+ box(0,0,1280,720,Color(0,0,.02,.76))
+ box(45,28,1190,664,Color("0c0b13fa"),RIM)
+ box(51,34,1178,652,Color.TRANSPARENT,Color("463333"))
+ for x in [51,1229]:
+  for y in [34,686]:jewel(Vector2(x,y),8,GOLD)
+ label(title,85,87,31,IVORY,595,0)
+ label(cap,1060,84,16,GOLD,490,2)
+ btn("Voltar",1085,55,112,back)
+ border(117,640,552)
+
+func iso(at):return Vector2(at.x,at.y*.55)
+var fauna_texture:Texture2D
+var fauna_region:int=-1
+func sprite(id,pos,face=1,moving=false,attack=0.0,flash=0.0,mag=1.0,tint=Color.WHITE):
+ if id<6:
+  draw_set_transform(pos.round(),0,Vector2(mag*face,mag))
+  if state=="choose" or state=="bag":
+   draw_texture_rect_region(lineage,Rect2(-64,-100,128,128),Rect2(128*id,0,128,128),Color.WHITE)
+  else:draw_texture_rect_region(portrait,Rect2(-64,-96,128,128),Rect2(128*(int(age*6.04+id*2)%16),128*id,128,128),tint)
+  draw_set_transform(Vector2.ZERO)
+  return
+ var frame_no=int(age*6)%8
+ if moving:frame_no=8+int(age*25)%16
+ if attack>0:frame_no=24+clampi(int(attack*24),0,23)
+ var atlas=actors
+ var actor_id=clampi(int(fight.stats.get("regent",0)),0,5)
+ if id!=11:
+  var habitat=clampi(int(fight.stats.get("biome",0)),0,6)
+  if fauna_region!=habitat:
+   fauna_texture=load("res://art/fauna%d.png" % habitat)
+   fauna_region=habitat
+  atlas=fauna_texture
+  actor_id=id-6
+ var row=actor_id*4+floori(frame_no/12.0)
+ draw_set_transform(pos.round(),0,Vector2(mag*face,mag))
+ draw_texture_rect_region(atlas,Rect2(-112,-152,224,160),Rect2(frame_no%12*224,row*160,224,160),Color(2,1.5,1.5) if flash>0 else tint)
+ draw_set_transform(Vector2.ZERO)
+
+func icon(j,k,pos,size=44,tint=Color.WHITE):
+ draw_texture_rect_region(icons,Rect2(pos-Vector2.ONE*size*.5,Vector2.ONE*size),Rect2(k*40,j*40,40,40),tint)
+
+var runes_art=preload("res://art/inscriptions.png")
+func crest(idx,at,sz,tint=Color.WHITE):
+ draw_texture_rect_region(runes_art,Rect2(at-Vector2.ONE*sz*.5,Vector2.ONE*sz),Rect2(idx%6*40,floori(idx/6.)*40,40,40),tint)
+
+var armor=preload("res://art/arsenal.png")
+var altar=preload("res://art/altar.png")
+
+func item_icon(o,pos,sz):
+ var col=TONES[o.q]
+ var id=model(o)
+ var ar=Rect2((pos-Vector2.ONE*sz*.5).round(),Vector2.ONE*sz)
+ var seal_id=int(o.get("seal",hash([o.title,o.lv])))
+ for n in 3:draw_circle(pos,sz*(.32+.08*n),Color(col,.052))
+ draw_texture_rect_region(armor,ar,Rect2(Vector2(id)*40,Vector2(40,40)),Color.from_hsv((seal_id%97)/97.,.14,1.06))
+ if o.rune>=0:
+  var badge=pos+Vector2(sz*.36,-sz*.34)
+  draw_circle(badge,sz*.20,BLACK)
+  crest(o.rune,badge,sz*.42)
+ if sz>=32:
+  # A small maker's mark remains fixed through refinement.
+  for j in 6:
+   var a=pos+Vector2(sz*.41,sz*.37)+Vector2((j%3-1)*3,floori(j/3.)*3)
+   draw_rect(Rect2(a,Vector2(3,3)),col if (seal_id>>j)&1 else BLACK)
+  for j in o.q+1:jewel(pos+Vector2(-sz*.46,-sz*.41+6*j),2.4,col)
+
+func world():
+ var p=fight.p
+ var offset=CENTER-iso(p.pos)
+ draw_set_transform(offset)
+ land.paint(self,p.pos)
+ fight.Ink.floor_pass(self,fight)
+ draw_set_transform(Vector2.ZERO)
+ for i in 3:
+  var q=iso(land.shrines[i])+offset
+  if i in h.visited:
+   draw_circle(q,8,RIM)
+   continue
+  for a in 5:draw_circle(q-Vector2(0,26),12+a*7,Color(1,.64,.15,.06))
+  box(q.x-12,q.y-19,24,20,BLACK,GOLD)
+  jewel(q-Vector2(0,39+sin(age*2)*4),12,GOLD)
+  label("V   "+("Relicário" if quest.goal==5 else "Vestígio"),q.x,q.y-63,14,GOLD,140)
+ var dest=iso(land.exit_pos)+offset
+ var co=JADE if finished() else SOFT
+ for i in 4:
+  draw_arc(dest-Vector2(0,51),38+i*4,age+i,age+5+i,40,Color(co,.6),2,true)
+ label("V   Atravessar" if finished() else "Passagem selada",dest.x,dest.y-118,16,co,210)
+ var units=fight.enemies.duplicate()
+ units.append(p)
+ units.sort_custom(func(a,b):return a.pos.y<b.pos.y)
+ for u in units:
+  var loc=iso(u.pos)+offset
+  if not Rect2(-110,-60,1500,960).has_point(loc):continue
+  var player=u==p
+  var k=job if player else u.kind+6
+  draw_set_transform(loc,0,Vector2(1,.46))
+  draw_circle(Vector2.ZERO,27,Color(0,0,0,.52))
+  if player:draw_arc(Vector2.ZERO,29,0,TAU,36,JADE if p.inv>0 else GOLD,2)
+  draw_set_transform(Vector2.ZERO)
+  var marked=not player and u.id==target_id and quest.goal in [2,3]
+  var tint=Color.WHITE
+  if not player:
+   if u.kind==5:
+    var style=fight.stats.regent
+    tint=Color.from_hsv(style*.15,.39,1.34)
+    var halo=loc-Vector2(0,85)
+    for i in 2:
+     draw_arc(halo, (57+style*2)+i*7,age*(1-i*2),age*(1-i*2)+5.4,48,Color(tint,.6),2)
+    for i in 5+style:
+     var v=Vector2.from_angle(i*TAU/(5+style)+age*.55)
+     draw_line(halo+v*51,halo+v*82,Color(tint,.62),2)
+     jewel(halo+v*82,7,tint)
+   if u.freeze>0:tint=Color(.4,.9,1.8)
+   elif u.poison>0:tint=Color(.65,1.4,.45)
+  if player:avatar(loc,offset)
+  else:sprite(k,loc,u.face,u.moving,u.attack,u.flash,1.24 if marked else 1.05,tint)
+  if not player:
+   var z=loc.y-(158 if u.kind==5 else (111 if marked or k in [8,10] else 79))
+   box(loc.x-24,z,48,5,BLACK)
+   box(loc.x-23,z+1,46.0*u.hp/u.maxhp,3,RED)
+   if u.get("native",-1)>=0:
+    jewel(Vector2(loc.x-33,z+2),6,GOLD)
+    label(preload("res://ecology.gd").TRAITS[u.native],loc.x,z-28,13,GOLD,160)
+    if mouse.distance_to(loc-Vector2(0,44))<48:label(u.title,loc.x,z-46,14,IVORY,210)
+   if marked:jewel(Vector2(loc.x-33,z+2),7,GOLD)
+   var flags=[]
+   for idx in 8:
+    if u[fight.STATUS[idx]]>0:flags.append(idx)
+   for n in flags.size():
+    var v=Vector2(loc.x+(n-(flags.size()-1)*.5)*18,z-11)
+    icon(6,flags[n],v,16)
+    draw_line(v+Vector2(-7,8),v+Vector2(-7+14*minf(1,u[fight.STATUS[flags[n]]]/2.),8),fight.HUES[flags[n]],2)
+ draw_set_transform(offset)
+ fight.draw_fx(self)
+ draw_set_transform(Vector2.ZERO)
+ var rot=1.0 if h.depth else act/5.0
+ draw_rect(Rect2(0,0,1280,720),Color(1,.88,.55,.1).lerp(Color(.32,0,.03,.3),rot))
+ if 0 in stages:
+  for i in 16:draw_arc(CENTER,365+i*25,0,TAU,100,Color(0,.01,.04,.33),26)
+ var taken=[]
+ for i in h.drops.size():
+  var d=h.drops[i]
+  var loc=iso(d.pos)+offset
+  var color=TONES[d.item.q]
+  draw_circle(loc,14,Color(BLACK,.86))
+  draw_arc(loc,15,0,TAU,24,color,1.4)
+  if d.item.q>=2:
+   for k in 3:draw_line(loc,loc-Vector2(0,52+k*13),Color(color,.13),9-k*3)
+  item_icon(d.item,loc,28)
+  if dist(d.pos)>415 and not Input.is_key_pressed(KEY_ALT) and d.item.q<3:continue
+  var ar=Rect2(loc-Vector2(116,46),Vector2(232,26))
+  for m in 18:
+   if not taken.any(func(b):return b.intersects(ar)):break
+   ar.position.y-=28
+  taken.append(ar)
+  var over=hitbox(ar,collect.bind(i))
+  box(ar.position.x,ar.position.y,232,26,BLACK,color)
+  item_icon(d.item,ar.position+Vector2(14,13),22)
+  label(d.item.title,ar.get_center().x+12,ar.position.y+18,14,color,202)
+  if over or loc.distance_to(mouse)<15:hover_obj=d.item
+ hud()
+ if big_map:map_panel(Rect2(150,70,980,520))
+ if hover_obj!=null and state=="play":tip()
+
+func map_panel(ar):
+ land.mini(self,fight.p.pos,ar)
+ var bounds=land._bounds.grow(92)
+ var k=minf((ar.size.x-14)/bounds.size.x,(ar.size.y-14)/bounds.size.y)
+ var origin=ar.get_center()-bounds.get_center()*k
+ for u in fight.enemies:
+  draw_circle(origin+iso(u.pos)*k,4 if u.id==target_id else 2,RED)
+ for i in h.visited:draw_circle(origin+iso(land.shrines[i])*k,4,Color("4a4742"))
+
+func hud():
+ var p=fight.p
+ box(14,15,383,97,Color("080811e8"),RIM)
+ box(18,19,375,89,Color.TRANSPARENT,Color("46313a"))
+ for x in [14,397]:
+  for y in [15,112]:jewel(Vector2(x,y),4,GOLD)
+ label("ATO "+str(act+1)+"   /   "+str(h.zone%8+1)+" DE 8    •    "+JOBS[job]+"  "+str(h.lv) if not h.depth else "FOSSO     /     "+str(h.depth),29,40,14,GOLD,350,0)
+ label(quest.name,29,68,19,IVORY,350,0)
+ label(objective(),29,93,15,JADE,354,0)
+ if free_points()>0:label("T    "+str(free_points())+" pontos livres",25,140,15,GOLD,240,0)
+ if h.lv>=5 and h.branch<0:label("B    Escolha sua vocação",25,161,15,IVORY,300,0)
+ box(1028,12,236,150,BLACK,GOLD)
+ map_panel(Rect2(1032,16,228,142))
+ for x in [1028,1264]:
+  for y in [12,162]:jewel(Vector2(x,y),5,GOLD)
+ label("Tab   Cartografia",1146,179,14)
+ if quest.goal==3:
+  for u in fight.enemies:
+   if u.kind==5:
+    box(439,21,404,44,BLACK,RIM)
+    label(saga.bosses[act] if not h.depth else "Monarca do fosso",641,46,18)
+    box(442,54,398.0*u.hp/u.maxhp,7,Color("bb2d41"))
+ if toast>0:
+  box(146,532,988,38,Color("07070cda"))
+  label(message,640,558,16,GOLD,968)
+ draw_texture(altar,Vector2(0,566))
+ var sel=-1
+ for i in 2:
+  var at=Vector2(320+640*i,649)
+  var amount=int(p.mp if i else p.hp)
+  var total=100 if i else p.maxhp
+  var frac=clampf(float(amount)/total,0,1)
+  var shade=Color("1777dc" if i else "c2173b")
+  draw_circle(at,49,BLACK)
+  for n in range(-47,48):
+   var half=sqrt(48*48-n*n)
+   var top=maxf(-half,48.-96*frac+sin(age*4+n*.15)*1.6)
+   if top>=half or frac==0:continue
+   var point=at+Vector2(n,top)
+   draw_line(point,at+Vector2(n,half),shade.darkened(.48*absf(n/48.)),1.3)
+   draw_line(point,point+Vector2(0,minf(3,half-top)),shade.lightened(.35),1.3)
+  draw_arc(at,41,3.4,4.75,24,Color(1,1,1,.36),3,true)
+  draw_arc(at,42,.3,1.25,24,Color(1,1,1,.24),2,true)
+  draw_circle(at-Vector2(24,26),4,Color(1,1,1,.55))
+  label("ÉTER" if i else "VIDA",at.x,646,13)
+  label(str(amount)+" / "+str(total),at.x,665,15,IVORY,93)
+  if i==0 and frac<.25:draw_arc(at,49,0,TAU,60,Color(RED,.55+.4*sin(age*9)),3)
+ for j in 6:
+  var x=440+80*j
+  var rect=Rect2(x-30,612,60,60)
+  var on=rect.has_point(mouse)
+  if on and not big_map:sel=j
+  icon(job,j,Vector2(x,642),60)
+  var cd=p.cd[j]
+  if cd>.01:
+   var span=[p.interval,2.,(3. if fight.modded("eclipse") else 5.)+(2. if h.oath==3 else 0.),16.,1.25,1.][j]
+   var ht=60*clampf(cd/span,0,1)
+   box(x-30,672-ht,60,ht,Color("050414cc"))
+   if j>0:label("%.1f"%cd,x,650,20)
+  if on:draw_rect(rect,GOLD,false,2)
+  box(x-24,661,48,19,BLACK,RIM)
+  label(["M1","Q","E","R","Espaço","F"][j],x,675,13,GOLD)
+  label(SKILLS[job][j] if j<4 else ("Desvio" if j==4 else "Tônico ×"+str(p.pots)),x,699,14,IVORY,79)
+ box(410,708,460,4,RIM)
+ box(410,708,460.0 if h.lv==MAX_LEVEL else 460.0*h.xp/req_xp(),4,GOLD)
+ label("I   Bolsa     T   Passivas",119,652,15)
+ label("B   Vocação     P   Pactos",119,679,14,GOLD)
+ label("V   Usar     G   Coletar",1161,652,15)
+ label("J   Crônica     Esc   Pausa",1161,679,14,GOLD)
+ for j in 3:
+  var xy=Vector2(620+20*j,594)
+  jewel(xy,9,BLACK)
+  jewel(xy,7,GOLD if j<fight.arts.charge else RIM)
+  jewel(xy,5,fight.TINT[job] if j<fight.arts.charge else BLACK)
+ if fight.arts.guard>0:
+  label("Guarda  −50%",448,588,15,GOLD,159)
+ if p.buff>0:
+  box(548,560,184,24,BLACK,GOLD)
+  label(SKILLS[job][3]+"   %.1f s"%p.buff,640,578,15,GOLD,180)
+ if sel>=0 and state=="play":
+  var msg=DETAILS[job][sel] if sel<4 else ("Avance com breve invulnerabilidade. Cancela golpes antes do contato." if sel==4 else "Restaura 55 de vida. Restam "+str(p.pots)+" doses.")
+  var cost=[0,30 if h.oath==2 else (10 if h.oath==3 else 20),45 if h.oath==2 else 35,0,0,0][sel]
+  if sel==0:msg+=" "+fight.arts.FINISH[job]
+  if sel==1:msg+=" O primeiro acerto dá uma carga."
+  if sel==2:msg+=" "+fight.arts.RESULT[job]
+  if sel==3:msg+=" Recarrega E e garante força máxima sem consumir cargas enquanto durar."
+  box(411,361,458,228,BLACK,GOLD)
+  icon(job,sel,Vector2(445,394),42)
+  label((SKILLS[job][sel] if sel<4 else ("Desvio" if sel==4 else "Tônico"))+("   •   "+str(cost)+" de éter" if cost else ""),482,399,18,GOLD,369,0)
+  para(msg,640,442,421,16,IVORY)
+  if sel<4:label("Terceiro golpe e Q geram cargas   •   E consome",640,569,14,GOLD,442)
+
+func tip():
+ var o=hover_obj
+ var x=mouse.x-344 if mouse.x>705 else mouse.x+20
+ var y=clampf(mouse.y-90,14,414)
+ var c=TONES[o.q]
+ box(x,y,325,290,BLACK,c)
+ item_icon(o,Vector2(x+32,y+34),42)
+ label(o.title,x+187,y+32,17,c,260)
+ label(QUALITY[o.q]+"  •  "+SLOT[o.slot]+"  •  Nv. "+str(o.lv)+"   +"+str(o.rank),x+187,y+59,14,IVORY,260)
+ var old=h.gear[o.slot]
+ var line=0
+ for k in 8:
+  var v=o.aff.get(k,0)
+  var delta=v-(old.aff.get(k,0) if old!=null else 0)
+  if v or delta:
+   label(bonus(k,v),x+18,y+87+line*19,14,IVORY,230,0)
+   if old!=null and delta:label("%+d"%delta,x+290,y+87+line*19,14,JADE if delta>0 else RED,54)
+   line+=1
+ if o.rune>=0:para(INFO[o.rune],x+162,y+237,295,15,c)
+ if old!=null:label("Em uso • "+old.title,x+162,y+278,14,SOFT,302)
+
+var lineage=preload("res://art/lineage.png")
+var portrait=preload("res://art/portraits.png")
+var omens=preload("res://art/omens.png")
+var turns=[]
+var active_sheet=-1
+
+func load_turns(id):
+ if id==active_sheet:return
+ turns.clear()
+ for idx in 3:turns.append(load("res://art/turn%d_%d.png"%[id,idx]))
+ active_sheet=id
+
+func part(pos,clip,heading,idx,tint):
+ var slot=(clip%4)*256+heading*16+idx
+ draw_texture_rect_region(turns[clip>>2],Rect2(pos,Vector2(128,128)),Rect2(128*(slot%32),128*(slot>>5),128,128),tint)
+
+func show_actor(id,pos,pose,tint=Color.WHITE,mag=1.5):
+ load_turns(id)
+ draw_set_transform(pos.round(),0,Vector2.ONE*mag)
+ if pose[0]!=10:part(Vector2(-64,-96),11,pose[2],pose[3],tint)
+ part(Vector2(-64,-96+pose[5]),pose[0],pose[4],pose[1],tint)
+ draw_set_transform(Vector2.ZERO)
+
+func avatar(loc,offset):
+ var m=fight.motion
+ if fight.arts.omen>0:
+  var u=1.-fight.arts.omen/.92
+  var center=loc-Vector2(0,122+u*54)
+  draw_texture_rect_region(omens,Rect2(center-Vector2(120,96),Vector2(240,192)),Rect2(mini(15,int(u*16))*160,job*128,160,128))
+ if m.strike==2 and job in [1,3]:
+  var destination=iso(fight.aim_point())+offset
+  fight.Ink.mark(self,21,destination,233*2.16*fight.stats.area*(1.3 if fight.modded("eclipse") else 1.),0.,Color(fight.TINT[job],.78))
+  jewel(destination,7,fight.TINT[job])
+ var facing_vector=iso(fight.aim_dir)
+ var arrow=loc+facing_vector*44
+ draw_colored_polygon(PackedVector2Array([arrow+facing_vector*8,arrow+facing_vector.orthogonal()*5,arrow-facing_vector.orthogonal()*5]),Color(fight.TINT[job],.92))
+ var p=fight.p
+ var tint=fight.TINT[job]
+ for old in m.footprints:
+  show_actor(job,offset+iso(old.pos),old.pose,Color(tint,old.life*2.15))
+ if m.strike>0:
+  var progress=clampf(m.clock/(m.duration*m.CONTACT[m.strike]),0,1)
+  fight.Ink.mark(self,19,loc-Vector2(0,52),124,progress,tint)
+ show_actor(job,loc,m.pose(),Color(1.8,1.3,1.4) if p.flash>.065 else Color.WHITE)

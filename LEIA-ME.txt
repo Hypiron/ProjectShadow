@@ -1,0 +1,269 @@
+NADIR  •  A FOME DO FIRMAMENTO
+Edição Domínios para Windows x64 | Português brasileiro
+
+COMO ABRIR
+Extraia o ZIP inteiro. Mantenha Nadir.exe e Nadir.pck na mesma pasta.
+Para jogar, abra Nadir.exe. Não é preciso instalar o editor.
+O jogo usa teclado e mouse. F11 alterna tela cheia. M liga ou desliga o áudio.
+
+ARTE DESTA EDIÇÃO
+A prancha de seis personagens foi criada no Pixel Art Maker by Monipix.
+Os retratos do alforge e da seleção de classe usam as figuras recortadas.
+No combate, a cabeça e o tronco usam partes da mesma arte. As costas,
+as poses, as armas, o tecido e as pernas foram adaptados em pixel art 2D.
+A edição mantém 16 orientações com quadros específicos e espelhamento.
+As habilidades usam sequências de sprites. Os sinais de área ficam no chão,
+os personagens no meio e as advertências de ataque ficam em primeiro plano.
+
+MOVIMENTO
+Extraia esta edição em uma pasta nova. Os saves do Nadir para Godot
+continuam no mesmo local. Não é necessário iniciar outra jornada.
+WASD controla apenas a locomoção. Aponte para um lado com o mouse e ande
+no sentido oposto. Rosto, torso e armas giram em 16 direções. Até o
+instante de contato é possível corrigir a direção do golpe. Projéteis
+já lançados seguem a própria rota. Para a Tecelã e a Batedora, E cai na
+posição indicada pela mira até 360 unidades, limitado pelo piso.
+Experimente andar de lado com A ou D enquanto mira e lança Q. Os pés
+acompanham a distância percorrida e o tronco segue a mira. O ataque
+básico alterna três gestos. Antes do contato, Espaço permite cancelar
+a preparação e recuperar o éter reservado.
+
+NOVA JORNADA
+Escolha um viajante. Cada classe tem um arquivo local separado.
+Padrão é a dificuldade inicial. Na seleção de classe, o botão no alto muda
+a dificuldade para novas partidas. Penitência dá aos inimigos 55% a mais
+de vida e 45% a mais de dano. Cada travessia rende 5 fragmentos extras.
+A dificuldade fica gravada no personagem.
+
+No primeiro mapa, percorra as galerias e elimine os inimigos. Aperte Tab
+para consultar as ramificações. O ponto branco é você. Pontos vermelhos
+são inimigos. Os três pontos dourados são vestígios que contam histórias
+e concedem experiência e equipamento. V ativa um vestígio próximo.
+Quando o objetivo indicado no alto for cumprido, use V na passagem azul.
+A travessia deixa para trás os itens que você não pegou.
+
+COMANDOS
+W A S D      Movimento
+Mouse        Mira
+Esquerdo     Segure para atacar
+Q / direito  Técnica da arma, 20 de éter antes de pactos
+E            Técnica de área, 35 de éter
+R            Poder maior, 16 s de recarga
+Espaço       Desvio com breve invulnerabilidade
+F            Tônico de cura
+G            Coletar o item mais próximo. Clique no nome para se aproximar.
+Alt          Mostrar nomes distantes. O movimento manual cancela a coleta.
+V            Interagir com vestígio, relicário ou passagem
+I            Alforge e forja
+T            Constelações
+B            Vocações e inscrições
+P            Pactos e três perfis de configuração
+J            Livro de bordo
+Tab          Alternar mapa ampliado
+Esc          Fechar painel ou pausar e salvar
+
+PERSONAGENS
+Lanceiro    Talho, Gancho, Ruptura, Baluarte. Quebra-muros ou Custódio.
+Tecelã      Agulha, Estase, Geodo, Inverno. Criomante ou Astróloga.
+Navalhista  Presas, Tesoura, Sangria, Delírio. Ofídio ou Espectro.
+Batedora    Dardo, Leque, Saraiva, Rajada. Falcoeira ou Ricochete.
+Exumador    Luto, Estigma, Sifão, Vórtice. Arauto do fim ou Hematurgo.
+Solarca     Malho, Brasa, Alvor, Zênite. Hierofante ou Incendiário.
+
+AS SEIS ORDENS
+O terceiro ataque básico que acerta e o primeiro impacto de Q dão uma
+carga cada. Há três losangos na barra. E consome as cargas e funciona
+também sem elas. R restaura as três, libera E imediatamente e mantém E na
+força máxima sem consumir cargas durante sua duração. As cargas duram
+até a troca de área ou o reinício do combate após morrer.
+
+Lanceiro • No alvo fraturado, o básico concede Guarda por três segundos.
+Ela reduz pela metade o próximo dano. E levanta de uma a quatro fileiras
+de estacas. Oriente a marcha delas com o mouse.
+Tecelã • Um básico estilhaça alvos congelados e dispara cristais. E emite
+de dois a cinco pulsos com projéteis. Para aproveitar o acerto extra de
+E, use Q e depois E antes de quebrar o gelo com um básico.
+Navalhista • O básico em alvo envenenado renova Sangria e reduz em 0,25 s
+a recarga de E. Até quatro sombras de E escolhem vítimas envenenadas
+primeiro. Ficam na região do corte, mesmo se você recuar.
+Batedora • O básico contra uma marca salta para outro inimigo. E deixa
+uma sentinela que realiza de dois a cinco disparos e prioriza marcas.
+Exumador • O básico contra maldição recupera 3 de vida e 4 de éter.
+E invoca de uma a quatro almas por 3,2 s. Elas acompanham o viajante.
+Solarca • O básico consome Chamas para causar uma explosão. Fique dentro
+do santuário de E para receber 6 de vida e 3 de éter por pulso, de duas
+a cinco vezes. A área reacende inimigos mesmo se você sair.
+O efeito do básico contra status tem um intervalo mínimo de 0,33 s.
+
+COMBATE E STATUS
+Passe o mouse nos seis ícones da barra para ler seus efeitos. Ao clicar
+sobre a barra, a técnica usa a última direção de mira. A barra dourada
+fina mostra o progresso do nível. O medidor abaixo de cada símbolo sobre o
+inimigo indica a aproximação do fim do efeito nos últimos dois segundos.
+
+Lanceiro • Q puxa inimigos comuns e causa Fratura (+22% de dano recebido).
+Use E para afastar o grupo ou R para lutar protegido no centro.
+Navalhista • Q aplica Veneno e Sangria. Use E antes de acabar o Veneno
+para obter dano adicional. R acelera os ataques e aumenta o crítico.
+Solarca • Q queima e reduz a velocidade. E restaura vida e R mantém
+um halo que cura a cada pulso.
+Nessas três classes Bifurcação abre arcos laterais no Q. Retorno executa
+outro corte com 65% da força após 0,24 s, a partir da sua nova posição.
+
+Tecelã • Lance Q e em seguida E sobre o alvo congelado. O bônus do Geodo
+exige que o inimigo ainda esteja congelado. Chefes descongelam mais cedo.
+Batedora • Q marca os inimigos (+16% de dano recebido). E causa dano
+adicional nos marcados. R acompanha a direção da mira.
+Exumador • Q amaldiçoa (+32% de dano recebido). E drena mais vida de
+alvos amaldiçoados e R atrai os inimigos comuns.
+Nessas três classes Bifurcação adiciona dois projéteis ao Q e Retorno
+permite atingir de novo no trajeto de volta.
+
+Veneno, Sangria e Chamas têm contadores separados a cada 0,45 s. Reaplicar
+renova a duração. Lentidão reduz a velocidade em 45%. O terceiro ataque
+básico de cada classe aplica seu próprio efeito.
+
+CONSTRUÇÃO DE PERSONAGEM
+T abre 144 nós em seis ramos. Escolha uma aba e avance da esquerda
+para a direita. Os níveis 2 a 100 concedem 99 pontos e cada ato concluído
+dá mais um, até 105. O sexto ponto de campanha entra ao escolher o final.
+O Fosso concede experiência adicional e continua após o nível máximo.
+Cada ramo aceita uma entre quatro coroas. Escolha pelo gatilho que sua
+classe ativa com frequência. No Olho, por exemplo, Fio de prata recupera
+éter nos críticos e Cicatriz transforma críticos em sangramento.
+O botão direito restitui um ponto sem descendentes ativos. A restituição
+total também é gratuita. O losango abaixo de um nó indica aquisição.
+Cada ponto de atributo acima dos valores abaixo rende 40% do valor base,
+com arredondamento sobre a soma do excesso de equipamentos e talentos.
+Poder 115, vitalidade 300, crítico 42, canalização 115, cadência 80,
+alcance 74, proteção 38 e mobilidade 38. O crítico base tem teto de 80%.
+Defesa antes dos pactos tem teto de 62%. Cadência até 2,75 e área até 2,15.
+Projéteis de Q da mesma salva no mesmo alvo causam 36% do dano após o
+primeiro. A volta da salva tem contagem própria. A partir do nível 5, B permite escolher uma das duas
+vocações da classe, com dois efeitos e um bônus de atributo.
+Uma inscrição fica disponível de início, outra no nível 8 e a última
+no 20. Comece com três opções. A cada três níveis abre outra até 12.
+Efeitos idênticos de itens, vocações e inscrições não se acumulam.
+P permite alternar entre seis pactos a partir do nível 10. Cada um tem
+um custo. Os três perfis guardam a distribuição, vocação, inscrições e
+pacto. Ao trocar de perfil o equipamento permanece em uso.
+
+Exemplo 1 • Batedora de retorno
+Escolha Ricochete no nível 5 para desacelerar com Q e fazer os disparos
+voltarem. Vincule Bifurcação para adicionar dois projéteis. Use Lua sem
+luz se precisar de éter. Neste caso, retire Bifurcação, que o pacto já
+concede, e use Ressonância para explodir a cada terceiro ataque.
+
+Exemplo 2 • Tecelã de impacto
+Escolha Astróloga para prolongar Inverno e acrescentar raios ao Geodo.
+Vincule Maré. Ao alcançar o nível 10, Coração duplo oferece defesa ou
+Chama inversa permite repetir o impacto com área menor. Alterne entre
+os dois perfis antes das lutas para comparar os resultados.
+
+Exemplo 3 • Navalhista de veneno
+Use Ofídio para sangramento e execução. Faça o terceiro ataque, use Tesoura
+e recupere vida em grupos com Sangria. Sede concede vida por abate.
+No nível 10, Fôlego curto aumenta a cadência em troca de éter.
+
+ITENS E FORJA
+Há 20 silhuetas para cada uma das seis famílias de armas e para cada
+um dos cinco outros tipos de equipamento. A geração prefere modelos
+que ainda não estão no alforge, no corpo ou no chão da área. Depois dos
+20, a família pode repetir modelos. A marca e o tom variam por peça.
+Gravar muda a insígnia da runa. Refinar adiciona pontos à base do quadro.
+Objetos de saves anteriores recebem o modelo pelo atributo ou pela runa.
+Passe o mouse sobre peças no chão ou no alforge para ver as diferenças
+de atributos. Clique com o botão direito para equipar. Clique na peça
+em uso para retirá-la. O alforge tem 30 lugares. Se estiver cheio,
+o item permanece no chão.
+
+Selecione uma peça da bolsa. Reciclar destrói a peça e dá fragmentos.
+Refinar custa seis e eleva os atributos em até cinco etapas. Gravar
+custa 18, transforma a peça em mítica e substitui a inscrição. Cada
+gravação avança na sequência de efeitos, começando por Bifurcação.
+A mudança de categoria não cria novas linhas de atributos comuns.
+
+DOMÍNIOS E FAMÍLIAS
+O traçado de um save anterior é mantido até a próxima área. As novas
+áreas combinam uma rota principal, possíveis desvios e atalhos de acordo
+com a região. Examine o minimapa. Um vestígio pode estar numa ala lateral.
+Cada região tem cinco formas de inimigo com pesos e limites por grupo.
+Uma elite concede um fragmento e um item. O nome dourado indica a habilidade.
+Brejo • Emboscada acelera a aproximação a distância.
+Cal • Brasa deixa uma explosão atrasada ao redor da criatura.
+Leviatã • Carapaça protege acima de 60% da vida. 
+Norte • Mira dupla ameaça a posição adiante do alvo.
+Enxertia • Regeneração recupera 15% de vida uma vez abaixo da metade.
+Banquete • Coroa solar cria quatro zonas de perigo em rotação.
+Fosso • Fenda atinge a posição anterior do jogador com atraso.
+
+O FOSSO DAS ÓRBITAS
+Após o sexto ato, escolha o destino do céu. O Fosso não tem limite
+de profundidade definido. Cada terceira passagem exige um monarca.
+O primeiro andar já tem uma maldição. A cada três andares, o número
+de maldições simultâneas aumenta até seis. Do 19º em diante há entre
+quatro e seis, em rotação. Surgem padrões geométricos no andar 4 e
+uma segunda linha de impactos a partir do 10. Os desafios recombinam
+regras existentes. Fragmentos, chance de míticos e força de atributos
+crescem com a profundidade. Há limites para os dois primeiros bônus.
+J mostra as maldições daquela descida.
+
+SALVAMENTO
+A entrada da área, os abates, coletas, interações, alterações de build
+e a pausa gravam o estado. O arquivo pilgrims.dat fica em user://,
+normalmente dentro de %APPDATA%\Godot\app_userdata no Windows.
+A derrota devolve você ao começo da área com vida e tônicos. O jogo
+mantém conquistas e inimigos eliminados, mas reinicia o combate dos
+sobreviventes. A edição anterior para navegador não compartilha saves.
+
+PROJETO
+Importe project.godot no Godot 4.8 padrão e use F6 com main.tscn ou F5.
+main.gd gerencia as telas. journey.gd conecta campanha e simulação.
+display.gd contém o desenho e a HUD. forge.gd contém as builds.
+motion.gd coordena as poses, os passos e o momento do impacto.
+ink.gd desenha os efeitos usando folhas 2D de animação.
+arts.gd controla as cargas e os efeitos persistentes.
+combat.gd executa o combate. land.gd gera mapas e terreno. chronicle.gd
+contém os textos, objetivos e finais. art contém os atlas originais.
+As licenças da engine e de terceiros estão nos arquivos de texto anexos.
+
+TESTES NO PROJETO
+Depois de importar os recursos, execute na pasta do projeto
+godot --headless --script tests/directions.gd
+godot --headless --script tests/arsenal.gd
+godot --headless --script tests/motion.gd
+godot --headless --script tests/smoke.gd
+godot --headless --script tests/story.gd
+godot --headless --script tests/terrain.gd
+godot --headless --script tests/pilgrimage.gd -- 1
+godot --headless --script tests/depths.gd
+godot --headless --script tests/domains.gd
+godot --headless --script tests/duels.gd
+O argumento de pilgrimage vai de 0 a 5 e segue a ordem das classes.
+A simulação usa uma rota conhecida e entradas sintéticas. Ela não mede
+a duração de uma partida humana nem o desempenho gráfico do Windows.
+
+FERRAMENTAS DE ARTE (apenas no ZIP do projeto)
+Todos os recursos já estão incluídos. As ferramentas são opcionais.
+Na pasta que contém Nadir e tools, use Node.js com @napi-rs/canvas.
+A imagem de origem está em tools/monipix.jpg. Não é necessário conectar
+sua conta ou gastar créditos para gerar novamente os arquivos do projeto.
+
+node tools/monipix.cjs
+node tools/spells.cjs
+node tools/omens.cjs
+node tools/arsenal.cjs
+node tools/abyss.cjs
+node tools/fauna.cjs
+node tools/crowns.cjs
+
+O primeiro comando refaz os 18 atlas de atores e os retratos. O segundo
+gera os traços e as áreas das técnicas. Omens gera os emblemas de R.
+Arsenal gera equipamentos e interface. Abyss desenha as criaturas,
+os elementos dos cenários e a tela de título. Fauna gera os sete atlas
+de inimigos e Crowns desenha os 24 símbolos de coroa.
+Para auditar as poses com Python 3 e Pillow, use
+python tools/check_turns.py
+Reimporte no Godot após editar os recursos. A maior textura tem 4096 por
+4096 pixels. São três folhas de personagem carregadas por vez, além das
+texturas de efeitos, cenário e interface.
