@@ -445,6 +445,7 @@ func controls(dt: float, dir: Vector2, aim: Vector2, keys: Array):
 			1:skill_q()
 			2:skill_e()
 			3:ultimate()
+		if event>0:casts.append({slot=event,pos=p.pos,area=clampf(stats.get("area",1.0),.75,1.7)})
 		aim_dir=live
 	if motion.strike>=0 or motion.cooldown>0 or event>=0:return
 	for idx in [3,2,1,0]:
@@ -457,6 +458,9 @@ func controls(dt: float, dir: Vector2, aim: Vector2, keys: Array):
 		p.mp-=reserved
 		motion.accept(idx,aim_dir,p.interval,(p.combo+2)%3)
 		break
+
+# Técnicas lançadas neste quadro; o desenho consome a fila.
+var casts: Array = []
 
 func update_stats(attributes: Dictionary):
 	stats = attributes

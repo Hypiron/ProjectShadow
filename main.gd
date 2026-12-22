@@ -20,6 +20,9 @@ func _notification(what):
 
 func _process(delta):
  age+=delta
+ vfx.step(delta)
+ for c in fight.casts:vfx.cast(job,c.slot,CENTER+iso(c.pos)-iso(fight.p.pos),c.area,Color.WHITE)
+ fight.casts.clear()
  if state=="hub":walk(delta)
  if state=="fall":
   fight.motion.death+=delta

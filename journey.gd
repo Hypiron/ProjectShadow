@@ -39,6 +39,8 @@ func notify_user(s):
 
 var in_hub=false
 
+var vfx=preload("res://vfx.gd").new()
+
 func page(s):
  if s=="hub":in_hub=true
  elif s in ["play","intro"]:in_hub=false

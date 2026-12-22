@@ -29,9 +29,27 @@ display.gd usa espaços. Nunca misturar no mesmo arquivo.
 Pixel art com contorno escuro, 3 tons e luz pela esquerda. Gerar com `python3 tools/village_art.py` (Pillow).
 Projeção do mundo: iso(p) = (x, y * 0.55). Filtro nearest.
 
+## Efeitos das habilidades (pixelfx)
+Plugin `pixelfx` (patch-gg/pixelfx, MIT), instalado com
+`/plugin marketplace add patch-gg/pixelfx` e `/plugin install pixelfx@pixelfx`.
+A partir daqui, TODA habilidade nova usa esta base. Como funciona:
+clonar `git clone https://github.com/patch-gg/pixelfx`; `node tools/list.mjs <palavra>` procura
+entre os 244 efeitos prontos; `node tools/render.mjs <id> --sheet --opts '{"palette":[...]}'` gera
+a folha PNG e o JSON em `records/<id>/`. Método: procurar um efeito pronto antes de criar,
+recolorir pela paleta no lugar de editar código, e julgar sempre pelo contact.png, nunca pelo texto.
+Para criar um novo: `docs/AUTHORING.md`, `node tools/new.mjs`, três rodadas de render e correção,
+e `node tools/check.mjs <id>` no fim.
+
+No jogo: `vfx.gd` toca as folhas de `art/vfx` (SHEETS tem quadros, tamanho, colunas, fps e pivô;
+BY_JOB liga Q/E/R de cada classe a um efeito). combat.gd enfileira em `casts` quando a técnica sai,
+main.gd consome a fila por quadro e display.gd desenha depois de `draw_set_transform(Vector2.ZERO)`,
+nunca sob o deslocamento da câmera. Para acrescentar um efeito: exportar a folha para art/vfx,
+registrar em SHEETS com os números que o JSON informa e apontar em BY_JOB.
+Paletas em uso: dourada (sagrado), sangue, pálida (gelo) e podridão. Licença MIT em art/vfx.
+
 ## Skills consultadas
 Pacote: `npx skills add gamedev-skills/awesome-gamedev-agent-skills`. Revisar antes de usar.
-Consultada diretamente: game-ui-ux (HUD e menus, parcial).
+Consultada diretamente: game-ui-ux (HUD e menus, parcial) e pixelfx (efeitos; ver acima).
 Úteis para as próximas etapas (instaladas, ainda não aplicadas a fundo): godot-gdscript,
 godot-gdscript-headless-testing, godot-shaders, godot-animation, godot-ui-control,
 game-visuals, game-feel, rpg, roguelike, procedural-gen.
@@ -44,13 +62,15 @@ e regent (abyss) desenham auréola, asas e sangue, e a corrupção cresce com o 
 Os geradores conferem que nada sai da célula de 224x160, então mantenha as sobreposições dentro.
 
 ## Feito
+Efeitos de pixelfx nas técnicas E e R das seis classes,
 Auréolas, asas rasgadas e chagas nos monstros e chefes (no atlas, com sangue animado no jogo),
 Atos I–VI no mapa, Sem Fim ramificado, vila jogável, perks e tooltip, nomes de classes,
 habilidades, itens e chefes, auréolas/asas/corrupção nos inimigos, aviso de vida baixa.
 
 ## Pendente
 - Sprites próprios do herói (os monstros e chefes já têm auréola, asas e chagas no atlas)
-- Novas habilidades e padrões de chefe (só os nomes mudaram)
+- Efeitos de Q para as classes 0, 1 e 5 e dos chefes (usar pixelfx)
+- Padrões e ataques novos de chefe
 - Textos de missões e narrativa no tema
 - Cadáveres e podridão nos mapas de combate
 - Moradores e corpos da vila mais variados

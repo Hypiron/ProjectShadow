@@ -195,6 +195,7 @@ func world():
  draw_set_transform(offset)
  fight.draw_fx(self)
  draw_set_transform(Vector2.ZERO)
+ vfx.draw(self)
  var rot=1.0 if h.depth else act/5.0
  draw_rect(Rect2(0,0,1280,720),Color(1,.88,.55,.1).lerp(Color(.32,0,.03,.3),rot))
  if 0 in stages:
