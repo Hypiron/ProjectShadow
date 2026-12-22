@@ -9,14 +9,11 @@ os de mesma letra mexem nos mesmos arquivos e vão em sequência. O revisor fech
 2. ~~Moradores e corpos da vila variados~~ — feito.
 
 ## B — gdscript-sistemas
-1. Padrões de ataque novos para os seis chefes, um por ato, acompanhando o tema: investida de luz,
-   procissão, chuva de penas, julgamento em área, enxertia que invoca, e a queda do deus no Ato VI.
-   Mexe em combat.gd (intent, warn, release) e precisa de teste em tests/duels.gd.
+1. ~~Segundo golpe por regente na fase 3~~ — feito (`late()` em combat.gd, tests/bosses.gd).
 2. Fases do chefe ligadas à corrupção: quanto mais perto da morte, mais sangue e mais rápido.
 
 ## C — vfx-pixelfx
-1. Um efeito próprio por chefe, ligado ao padrão novo que o agente B criar (combinar antes o nome
-   do slot na fila `casts`).
+1. Um efeito próprio por regente, ligado ao golpe de `late()` (hoje todos usam `vfx.BOSS`).
 2. ~~Impacto crítico e morte dos inimigos~~ — feito (vfx.CRIT e vfx.DEATH, slots -1 e -2).
 
 ## D — narrativa

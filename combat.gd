@@ -738,8 +738,52 @@ func draw_fx(c:Node2D):
 	Ink.paint(c,self)
 
 # Each regent has a distinct opening and repeats its signature in later phases.
+# Nome do golpe por regente: o primeiro na abertura, o segundo quando a santidade racha.
+const RITE_NAMES=[["Isca de luz","Batismo afogado"],["Muralha de cal","Procissão da cal"],["Costelas","Relicário aberto"],["Pêndulo","Juízo cego"],["Germinação","Enxertia viva"],["Mandíbula","O véu se abre"]]
+
+# Segundo golpe de cada regente, liberado na terceira fase.
+func late(e: Dictionary, style: int):
+	var diff=p.pos-e.pos
+	var a=diff.angle()
+	match style:
+		0:
+			# Batismo afogado: anéis que fecham sobre o viajante.
+			for n in 4:
+				for j in 6:
+					warn(e,p.pos+Vector2.from_angle(j*TAU/6+n*.5)*(300-n*68),66,.7+n*.3,19)
+		1:
+			# Procissão da cal: duas fileiras que avançam pelos lados.
+			for side in [-1,1]:
+				for n in 6:
+					warn(e,p.pos+Vector2(side*(250-n*60),(n-2.5)*74),72,.66+n*.16,20)
+		2:
+			# Relicário aberto: cruz de costelas girando.
+			for arm in 4:
+				for n in 5:
+					warn(e,e.pos+Vector2.from_angle(a+arm*PI/2+n*.22)*(90+n*62),70,.72+n*.14,21)
+		3:
+			# Juízo cego: raios em leque, do centro para fora.
+			for n in range(-4,5):
+				for j in 4:
+					warn(e,e.pos+Vector2.from_angle(a+n*.21)*(120+j*95),58,.7+j*.2+abs(n)*.05,18)
+		4:
+			# Enxertia viva: brotos que nascem onde o viajante pisou.
+			for n in 7:
+				var seat=p.pos+Vector2.from_angle(TAU*n/7+time)*(110+n*26)
+				warn(e,seat,84,.7+n*.13,20)
+				warn(e,seat,120,1.9+n*.06,26)
+		5:
+			# O véu se abre: espiral que se fecha no centro.
+			for n in 16:
+				warn(e,e.pos+Vector2.from_angle(a+n*.52)*(330-n*18),72,.68+n*.09,22)
+			warn(e,p.pos,140,2.3,32)
+	fx("text",e.pos,Color("ff8181"),19,1.3,0,RITE_NAMES[style][1])
+
 func signature(e: Dictionary):
 	var style=int(stats.get("regent",0))
+	if e.phase>=3:
+		late(e,style)
+		return
 	var diff=p.pos-e.pos
 	var a=diff.angle()
 	var count=3+e.phase
@@ -768,4 +812,4 @@ func signature(e: Dictionary):
 			for n in 12:
 				warn(e,e.pos+Vector2.from_angle(a+n*TAU/12)*(310-n*20),78,.82+.11*n,24)
 			warn(e,p.pos,115,1.13,21)
-	fx("text",e.pos,Color("ffa481"),18,1.25,0,["Isca lunar","Muralha de cal","Costelas","Pêndulo","Germinação","Mandíbula"][style])
+	fx("text",e.pos,Color("ffa481"),18,1.25,0,RITE_NAMES[style][0])

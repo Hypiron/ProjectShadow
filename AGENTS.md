@@ -49,6 +49,12 @@ As seis classes têm efeito em Q, E e R, e os chefes tocam `vfx.BOSS` ao liberar
 (combat.gd enfileira slot 0 em release()). Paletas em uso: dourada (sagrado), sangue,
 pálida (gelo) e podridão. Licença MIT em art/vfx.
 
+## Chefes
+`signature()` em combat.gd escolhe o golpe do regente (`stats.regent`, 0 a 5 = ato). Até a fase 2
+sai o golpe de abertura; da fase 3 em diante, `late()`, mais longo e mais denso. Os nomes ficam em
+`RITE_NAMES` (cuidado: já existe um `NAMES` de status no mesmo arquivo). Todo golpe novo avisa antes
+pelo `warn()`, com pelo menos 0,45 s de antecedência, e `tests/bosses.gd` confere isso.
+
 ## Interface
 `panel()` em display.gd é a base de toda caixa: cantos chanfrados, filete de ouro e brilho no topo.
 `btn()` e `frame()` já usam. Para qualquer painel novo use `panel`, nunca `box` cru, e mantenha
@@ -69,6 +75,7 @@ e regent (abyss) desenham auréola, asas e sangue, e a corrupção cresce com o 
 Os geradores conferem que nada sai da célula de 224x160, então mantenha as sobreposições dentro.
 
 ## Feito
+Segundo golpe de cada regente na fase final,
 Interface refeita (painel chanfrado, botões e molduras), moradores e corpos da vila variados,
 efeito de crítico e de morte dos inimigos,
 efeitos de pixelfx em Q, E e R das seis classes e no ataque dos chefes,
