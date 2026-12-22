@@ -1,14 +1,14 @@
 extends Node2D
 
-const JOBS=["Lanceiro","Tecelã","Navalhista","Batedora","Exumador","Solarca"]
-const JOB_TEXT=["Armadura e impacto","Cristais e controle","Toxinas e velocidade","Projéteis e precisão","Maldições e dreno","Cura e fogo sagrado"]
+const JOBS=["Templário Caído","Sibila do Véu","Flagelante","Caça-Serafins","Coveiro de Santos","Inquisidora Solar"]
+const JOB_TEXT=["Fé de ferro e impacto","Vitrais e controle","Chagas e velocidade","Flechas e precisão","Relíquias e dreno","Chama santa e cura"]
 const SKILLS=[
- ["Talho","Gancho","Ruptura","Baluarte","Q puxa e fratura. E afasta a multidão. R esmaga os inimigos próximos e torna você invulnerável por 2,5 s."],
- ["Agulha","Estase","Geodo","Inverno","Q congela a fileira. E quebra o gelo e causa dano adicional. R congela em pulsos ao redor de você."],
- ["Presas","Tesoura","Sangria","Delírio","Q cruza as lâminas e envenena. E gira, drena vida e pune alvos envenenados. R acelera os golpes e eleva o crítico."],
- ["Dardo","Leque","Saraiva","Rajada","Q marca alvos em leque. E causa dano extra nos marcados e os desacelera. R dispara salvas na direção da mira."],
- ["Luto","Estigma","Sifão","Vórtice","Q amaldiçoa a fileira. E drena mais vida dos amaldiçoados. R puxa inimigos e renova a maldição."],
- ["Malho","Brasa","Alvor","Zênite","Q incendeia e desacelera com a maça. E cura 37 de vida. R emite pulsos de fogo e restaura sua vida."]
+ ["Penitência","Corrente Votiva","Queda do Juízo","Égide do Mártir","Q puxa e fratura. E afasta a multidão. R esmaga os inimigos próximos e torna você invulnerável por 2,5 s."],
+ ["Espinho de Vitral","Êxtase","Cálice de Cristal","Inverno dos Santos","Q congela a fileira. E quebra o gelo e causa dano adicional. R congela em pulsos ao redor de você."],
+ ["Chaga","Passo do Suplício","Nuvem de Miasma","Frenesi Estigmático","Q cruza as lâminas e envenena. E gira, drena vida e pune alvos envenenados. R acelera os golpes e eleva o crítico."],
+ ["Flecha-Pluma","Salmo Perfurante","Chuva de Asas","Queda do Serafim","Q marca alvos em leque. E causa dano extra nos marcados e os desacelera. R dispara salvas na direção da mira."],
+ ["Toque da Cova","Mão dos Mortos","Procissão Óssea","Missa Negra","Q amaldiçoa a fileira. E drena mais vida dos amaldiçoados. R puxa inimigos e renova a maldição."],
+ ["Açoite de Brasa","Bênção Ardente","Auto de Fé","Sol Profanado","Q incendeia e desacelera com a maça. E cura 37 de vida. R emite pulsos de fogo e restaura sua vida."]
 ]
 const DETAILS=[
  ["Arco frontal. O terceiro corte fratura o alvo, que recebe mais 22% de dano.","Fisga com a glaive e puxa alvos comuns. Fratura por 3 s, aumentando o dano recebido em 22%.","Abalo ao redor do corpo. Fratura por 2,6 s e empurra inimigos comuns.","Esmaga a área, fratura por 4 s e concede invulnerabilidade por 2,5 s."],
@@ -29,9 +29,9 @@ const INFO=["Q abre dois arcos laterais ou lança mais dois projéteis.","E ganh
 const BRANCH=["Ferro","Carne","Olho","Vazio","Pulso","Órbita"]
 const STAT=["Poder","Vitalidade","Crítico","Canalização","Cadência","Alcance","Proteção","Mobilidade"]
 const DESC=["dano","de vida","de chance crítica","de dano de técnicas","de velocidade de ataque","de área","de redução de dano","de velocidade"]
-const SLOT=["Foco","Máscara","Couraça","Grevas","Selo","Pingente"]
-const WEAP=["Glaive","Cetro","Kukris","Arco","Relicário","Maça"]
-const QUALITY=["Opaco","Etéreo","Sideral","Mítico"]
+const SLOT=["Arma","Auréola","Hábito","Grevas","Estigma","Relicário"]
+const WEAP=["Lança do Martírio","Cetro do Véu","Flagelos","Arco de Penas","Ossuário","Turíbulo"]
+const QUALITY=["Profano","Consagrado","Seráfico","Divindade Caída"]
 const TONES=[Color("c0bebe"),Color("8bdeff"),Color("ffd679"),Color("ff8858")]
 const MODS=["Bruma","Espinhos","Febre","Colapso","Penúria","Espiral"]
 const MOD_INFO=["Névoa escurece o perímetro.","Erupções surgem sob seus pés.","Inimigos causam 25% mais dano.","Círculos desabam em sequência.","Você começa com uma poção a menos.","Detonações em espiral cercam o viajante."]
@@ -79,7 +79,7 @@ func roll(place,quality):
   if (idx+offset)%20 not in used:
    idx=(idx+offset)%20
    break
- return {design=idx,seal=seal,slot=place,q=quality,aff=aff,rune=rune,title=title,lv=h.lv,rank=0}
+ return {perks=preload("res://relics.gd").pick(dice,quality),design=idx,seal=seal,slot=place,q=quality,aff=aff,rune=rune,title=title,lv=h.lv,rank=0}
 
 const MAX_LEVEL=100
 const CROWNS=[
@@ -192,6 +192,7 @@ func attributes():
   var soft=[115,300,42,115,80,74,38,38][i]
   if sum[i]>soft:sum[i]=soft+roundi((sum[i]-soft)*.4)
  var result={biome=6 if h.depth>0 else floori(h.zone/8.0),oath=h.oath,job=job,regent=(h.depth%6 if h.depth>0 else floori(h.zone/8.0)),hp=[164,116,132,124,138,157][job]+sum[1]+(h.lv-1)*4,atk=1.0+(h.lv-1)*0.018+sum[0]*.01,speed=[295,300,333,322,289,288][job]*(1+sum[7]*.01),crit=minf(.8,.09+sum[2]*.01),taken=maxf(.38,1-sum[6]*.01),haste=1+sum[4]*.01,area=1+sum[5]*.01,spell=1+sum[3]*.01,pots=4,mods=mods}
+ preload("res://relics.gd").apply(result,h.gear,KEYS)
  match h.oath:
   0:
    result.atk*=1.55

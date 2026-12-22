@@ -5,8 +5,8 @@ const acts: Array = [
 	"A Procissão dos Mortos", "O Altar Apodrecido", "A Ruína dos Deuses"
 ]
 const bosses: Array = [
-	"Uro, o Pesca-Luas", "Prelada da Cal Viva", "A Baleia de Pó",
-	"Ordan, o Astrônomo", "A Mãe dos Enxertos", "A Boca Austral"
+	"Aurel, o Arcanjo Cego", "Santa Lúcida, a Sem Pele", "O Colosso dos Mártires",
+	"O Papa Enforcado", "A Mãe das Mil Chagas", "O Deus Sob a Luz"
 ]
 const choices: Array = ["Apagar as estrelas", "Tornar-se o Norte"]
 const endings: Array = [
@@ -42,12 +42,12 @@ const atlas: Array = [
 	0, "As pás param. Na farinha prateada, dois dedos escrevem o apelido que só Ina usa para você.",
 	"Mó • A pedra range sem vento.", "Saco • Uma costura pulsa por dentro.", "Pão • Quem o come sonha com altitude."],
 	["Porto do Limo", "A conta do pescador", "Elda",
-	"“Uro largou o barco quando acabou o peixe. Depois a cidade pagou pra ele lançar rede no céu. Procure nos cofres do porto o recibo e a licença. Quero saber quem assinou.”",
+	"“Aurel largou o barco quando acabou o peixe. Depois a cidade pagou pra ele lançar rede no céu. Procure nos cofres do porto o recibo e a licença. Quero saber quem assinou.”",
 	5, "A licença traz o brasão de Caldra. No recibo, a prelada pagou por uma aldeia inteira.",
 	"Frete • Uma barca sem fundo.", "Fiador • O gabinete de astronomia.", "Peso • As crianças contam por inteiro."],
-	["Barragem da Garça", "Cortar a tarrafa", "Uro",
+	["Barragem da Garça", "Cortar a tarrafa", "Aurel",
 	"“Vocês desenharam o cais naquele mapa. Eu só passei o fio pelos pontos.” O pescador mostra os dedos. Anzóis brotam de cada junta. Atrás dele, a tarrafa se fecha sobre as últimas casas.",
-	3, "Uro afunda. A rede se rompe, mas quem já subiu continua preso. Elda conduz você pelos canais até Caldra.",
+	3, "Aurel afunda. A rede se rompe, mas quem já subiu continua preso. Elda conduz você pelos canais até Caldra.",
 	"Nó de popa • Solta com um puxão.", "Nó de sangue • Aperta quando chove.", "Nó de altura • Só abre por dentro."],
 
 	# II • Cidade
@@ -60,8 +60,8 @@ const atlas: Array = [
 	1, "Três colunas de fumaça se erguem. Lá longe, velas mudam de rumo.",
 	"Leste • Fumaça preta pede distância.", "Sul • Fumaça azul pede um médico.", "Oeste • Fumaça branca anuncia terra."],
 	["Mercado do Breu", "O cliente de luvas", "Aviso de leilão",
-	"“Dois lotes confiscados de um cartógrafo do brejo. Originais e cópias, secos e sem manchas. Entrega em arcas lacradas.” Você reconhece as iniciais do seu antigo mestre, Ordan.",
-	5, "Sob dezenas de mapas infantis há um bilhete de Ordan. “Cada ponto corresponde a uma casa habitada.”",
+	"“Dois lotes confiscados de um cartógrafo do brejo. Originais e cópias, secos e sem manchas. Entrega em arcas lacradas.” Você reconhece as iniciais do seu antigo mestre, o Papa.",
+	5, "Sob dezenas de mapas infantis há um bilhete de o Papa. “Cada ponto corresponde a uma casa habitada.”",
 	"Lote seis • Uma rua por moeda.", "Lote dez • Um distrito sem escola.", "Lote doze • A margem tem pegadas infantis."],
 	["Rua das Línguas", "A testemunha", "Daro",
 	"“O guarda que pôs fogo na nossa rua ainda usa o avental da padaria. Meu irmão mais velho. A cal entrou pelos olhos. Se ele vier atrás de você, não espere que me reconheça.”",
@@ -81,7 +81,7 @@ const atlas: Array = [
 	"Pá • Cabo de osso finamente polido.", "Balde • A água fervilha sem fogo.", "Escova • As cerdas são cílios."],
 	["Basílica da Cal", "O preço de um farol", "Prelada",
 	"“Sem estrelas, nossos navios de trigo se perdiam no estreito. Enterrei uma geração de barriga vazia. Acendi a Garça para que a próxima pudesse comer. Quantos você deixaria morrer?”",
-	3, "A cal racha. A prelada cai de joelhos diante de uma carta de Ordan. “Procure o primeiro céu entre as costelas.”",
+	3, "A cal racha. A prelada cai de joelhos diante de uma carta de o Papa. “Procure o primeiro céu entre as costelas.”",
 	"Primeiro inverno • Sumiram onze barcos.", "Segundo inverno • Comeram os cães.", "Terceiro inverno • A Garça abriu os olhos."],
 
 	# III • Deserto
@@ -107,7 +107,7 @@ const atlas: Array = [
 	"Rajada • Vem do oeste a cada lua.", "Abrigo • Duas escápulas sustentam seis.", "Ferida • O osso cresce sob a pele."],
 	["Porão da Lira", "Ferramentas de bordo", "Diário do capitão",
 	"“Tranquei em arcas separadas a agulha de traçar estrelas e a carta que ensina a usá-la. Não confio mais na tripulação. Todos ouvem cantos de baleia.”",
-	5, "A carta sobreviveu. A outra arca contém só uma luva de Ordan e uma mecha de cabelo congelada.",
+	5, "A carta sobreviveu. A outra arca contém só uma luva de o Papa e uma mecha de cabelo congelada.",
 	"Latão • Uma bússola aponta para cima.", "Cobre • O sextante acusa dois horizontes.", "Ferro • O fecho foi aberto há pouco."],
 	["Galeria das Costelas", "O mapa anterior", "Suri",
 	"“Veja essas pinturas. Antes de inventarem constelações, as estrelas eram livres. Três altares contam como alguém teve a ideia de uni-las.”",
@@ -115,11 +115,11 @@ const atlas: Array = [
 	"Pigmento azul • Uma menina conta as luzes.", "Pigmento ocre • O pai desenha um animal.", "Carvão • O animal levanta a cabeça."],
 	["Cova do Leviatã", "A última expiração", "Suri",
 	"“A baleia sonha que ainda nada. Cada vez que respira, puxa outra aldeia para o céu. Acorde a pobre criatura, mesmo que seja a última coisa que ela faça.”",
-	3, "Do espiráculo sai uma estrada de sal e gelo. No alto da serra, a luneta de Ordan gira para seguir você.",
+	3, "Do espiráculo sai uma estrada de sal e gelo. No alto da serra, a luneta de o Papa gira para seguir você.",
 	"Pulmão • Caberiam aqui quatro frotas.", "Coração • Um golpe a cada década.", "Olho • Ainda reflete um oceano."],
 
 	# IV • Observatório
-	["Rampa da Geleira", "Um degrau por ano", "Ordan, pela luneta",
+	["Rampa da Geleira", "Um degrau por ano", "o Papa, pela luneta",
 	"“Reconheci seu passo. Ainda conta os degraus de dois em dois? Eu mandei a matilha embora, mas ela aprendeu a gostar do calor dos viajantes.”",
 	0, "Presas no gelo, as placas de matrícula de sua turma. Só a de Ina está quente.",
 	"Turma do poente • Doze alunos.", "Turma da alvorada • Seis alunos.", "Turma do brejo • Duas matrículas gratuitas."],
@@ -127,7 +127,7 @@ const atlas: Array = [
 	"“Lembra do exercício? Medir a distância do polegar fechando um olho de cada vez. Use aqueles três altares como olhos. Quero saber a que distância estou de casa.”",
 	1, "A medida de Ina é de quatro mil léguas. A da agulha que a mantém no alto é de apenas trinta passos.",
 	"Olho baixo • A Garça encosta no pântano.", "Olho médio • Uma linha prende a ave.", "Olho alto • A linha entra na torre."],
-	["Biblioteca de Geada", "A tinta dos alunos", "Caderno de Ordan",
+	["Biblioteca de Geada", "A tinta dos alunos", "Caderno de o Papa",
 	"“Adultos desenham fronteiras. Crianças desenham quem mora onde. Preciso dos seus mapas para que a agulha encontre calor humano.” Duas caixas contêm os trabalhos premiados.",
 	5, "Você ganhou o primeiro lugar pelo desenho do cais. Ina ficou em segundo por ter esquecido a própria casa.",
 	"Prêmio • Um estojo de bico de pena.", "Margem • Há manchas de geleia.", "Correção • ‘Onde você mora, Ina?’"],
@@ -135,19 +135,19 @@ const atlas: Array = [
 	"“Tem um homem de gelo segurando a corrente do elevador. É o antigo zelador? Ele me deixava brincar com as engrenagens. Por que tem tanta gente dentro dele?”",
 	2, "Quando a carapaça quebra, uma dúzia de aprendizes corre para a escada. O zelador acena e derrete.",
 	"Peso morto • A corrente suporta uma turma.", "Peso vivo • O calor trava os dentes.", "Peso justo • Um adulto por doze crianças."],
-	["Meridiano Partido", "Sessenta pulsações", "Ordan",
+	["Meridiano Partido", "Sessenta pulsações", "o Papa",
 	"“A cúpula leva um minuto para girar. Se sobreviver até a abertura, você verá o que aconteceu aos marinheiros que tentaram cruzar o estreito sem o auxílio do céu.”",
-	4, "A cúpula mostra centenas de destroços sob a água. No último convés, o pai de Ordan ainda segura o leme.",
+	4, "A cúpula mostra centenas de destroços sob a água. No último convés, o pai de o Papa ainda segura o leme.",
 	"Rumo • O norte desapareceu na travessia.", "Carga • Sementes para o plantio.", "Passageiro • Um menino esperava no cais."],
 	["Sala dos Oculares", "Desviar o olhar", "Ina",
 	"“Ele está apontando as lentes para os barcos que o garoto salvou. Mexa nos três altares de ajuste. Rápido! Já consigo ler as letras nas velas.”",
-	1, "As lentes se voltam para o interior da torre. A imagem ampliada de Ordan revela raízes saindo dos seus pulsos.",
+	1, "As lentes se voltam para o interior da torre. A imagem ampliada de o Papa revela raízes saindo dos seus pulsos.",
 	"Foco • Um casco azul entra no campo.", "Abertura • O convés vira um alvo.", "Inclinação • O alvo sai de vista."],
-	["Terraço das Órbitas", "A turma esquecida", "Ordan",
+	["Terraço das Órbitas", "A turma esquecida", "o Papa",
 	"“Eu lembrava de cada um de vocês. Depois começaram a nascer essas coisas onde eu guardava os rostos. Mate-as. Quero reconhecer quem vem me julgar.”",
-	0, "Ordan recita a lista de chamada. Quando chega a Ina, sua voz falha.",
+	0, "o Papa recita a lista de chamada. Quando chega a Ina, sua voz falha.",
 	"Cadeira nove • Um risco por aula perdida.", "Cadeira dez • Alguém talhou um barco.", "Púlpito • Uma raiz segura o giz."],
-	["Cúpula do Norte", "A última aula", "Ordan",
+	["Cúpula do Norte", "A última aula", "o Papa",
 	"“Uma estrela pode brilhar com uma única vida, desde que essa vida consinta em durar para sempre. Eu tentei. Na primeira noite implorei para descer.” As raízes movem seus braços contra você.",
 	3, "A agulha cai na sua mão. Sob as tábuas, um jardim vermelho cresce até o firmamento. Ina está entre os frutos.",
 	"Apontamento • O medo interrompe a ligação.", "Emenda • A máquina aceita vidas à força.", "Rodapé • ‘Que espécie de mestre fiz de mim?’"],
@@ -181,7 +181,7 @@ const atlas: Array = [
 	"“Três altares sustentam a árvore. Solte as raízes em volta deles. Quando a árvore tombar, acho que consigo abrir uma passagem pelo lado de cá.”",
 	1, "Uma mão conhecida rompe a casca. Ina aperta seus dedos antes que a dona do jardim feche a passagem.",
 	"Raiz do berço • O primeiro rosto.", "Raiz da mesa • O último jantar.", "Raiz da soleira • O dia da partida."],
-	["Ninho da Enxertia", "Nascer de novo", "A Mãe dos Enxertos",
+	["Ninho da Enxertia", "Nascer de novo", "A Mãe das Mil Chagas",
 	"“Dei a cada criatura deste mundo uma segunda pele. O céu não tolera a primeira. Você prefere que cheguem nus à mesa?” Das flores em sua garganta escapa o choro de uma cidade.",
 	3, "O jardim despenca. Ina agarra sua mão. Presos pelos fios de ouro, vocês sobem juntos até as portas do palácio.",
 	"Placenta • Tecida em noite sem lua.", "Umbigo • A ponta aponta para o salão.", "Parto • Toda fruta nasce duas vezes."],
@@ -192,7 +192,7 @@ const atlas: Array = [
 	0, "Os pratos se quebram. Cada caco mostra um canto diferente do mundo, da altura de um pássaro.",
 	"Faca • O cabo é um mastro.", "Garfo • Cada dente mede uma torre.", "Prato • Um vale inteiro cabe na borda."],
 	["Despensa de Órbitas", "Os dois moldes", "Ina",
-	"“A agulha vibra perto das arcas. Uma tem o desenho de uma pessoa no meio de um círculo. A outra tem o mesmo círculo rachado. Vamos ver o que Ordan encontrou aqui.”",
+	"“A agulha vibra perto das arcas. Uma tem o desenho de uma pessoa no meio de um círculo. A outra tem o mesmo círculo rachado. Vamos ver o que o Papa encontrou aqui.”",
 	5, "Um molde fixa uma pessoa no céu como estrela-guia. O outro serve para quebrar a agulha e extinguir toda luz celeste.",
 	"Molde côncavo • Feito para uma mão.", "Molde plano • Traz marcas de martelo.", "Dobradiça • Aberta uma única vez."],
 	["Galeria dos Rumos", "Uma costa sem luz", "Elda, pelo fio",
@@ -214,8 +214,8 @@ const atlas: Array = [
 	["Mesa sem Cabeceira", "Dois lugares postos", "Ina",
 	"“Sei o que você está pensando. Um de nós poderia ficar aqui para sempre. Eu quero voltar pra casa. E queria muito que você voltasse comigo.” A última guarda cerca a mesa.",
 	0, "Ina calça a bota e bate o salto três vezes. Você responde com duas. A mesa se abre ao meio.",
-	"Lugar de honra • Um assento de pedra.", "Lugar vago • A cadeira de Ordan.", "Lugar cativo • Uma marca de agulha."],
-	["Fauce do Firmamento", "Dar fim à fome", "A Boca Austral",
+	"Lugar de honra • Um assento de pedra.", "Lugar vago • A cadeira de o Papa.", "Lugar cativo • Uma marca de agulha."],
+	["Fauce do Firmamento", "Dar fim à fome", "O Deus Sob a Luz",
 	"“Quem me desenhou dentes? Quem me deu um estômago do tamanho do céu? Tirem de mim esta fome.” Ina estende os moldes. Primeiro, é preciso arrancar a mandíbula das estrelas.",
 	3, "A mandíbula cede. Quebre a agulha e todos voltam a um mundo sem estrelas. Ou fique no alto para sempre, guiando os outros até em casa.",
 	"Origem • Um risco entre duas luzes.", "Fome • O vazio aprendeu a comer.", "Fim • A mão que traça também pode apagar."]

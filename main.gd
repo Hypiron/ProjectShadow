@@ -332,6 +332,13 @@ func imprint():
  var o=h.bag[selected]
  h.shards-=18
  o.q=3
+ var perks=o.get("perks",[]).duplicate()
+ for id in preload("res://relics.gd").pick(dice,3):
+  if perks.size()<2 and id not in perks:perks.append(id)
+ while perks.size()<2:
+  var id=dice.randi_range(0,9)
+  if id not in perks:perks.append(id)
+ o.perks=perks
  o.design=model(o).x
  o.rune=(o.rune+1)%12
  o.title=(WEAP[job] if o.slot==0 else SLOT[o.slot])+" • "+RUNES[o.rune]

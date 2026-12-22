@@ -171,6 +171,9 @@ func world():
      jewel(halo+v*82,7,tint)
    if u.freeze>0:tint=Color(.4,.9,1.8)
    elif u.poison>0:tint=Color(.65,1.4,.45)
+  if not player:
+   tint*=Color(1.3,1.18,.85).lerp(Color(1.05,.6,.62),1.0 if h.depth else act/5.0)
+   sanctity(u,loc)
   if player:avatar(loc,offset)
   else:sprite(k,loc,u.face,u.moving,u.attack,u.flash,1.24 if marked else 1.05,tint)
   if not player:
@@ -255,6 +258,8 @@ func hud():
  if toast>0:
   box(146,532,988,38,Color("07070cda"))
   label(message,640,558,16,GOLD,968)
+ if p.hp<p.maxhp*.3:
+  for n in 8:draw_rect(Rect2(n*7,n*7,1280-n*14,720-n*14),Color(.65,0,.03,(.28-n*.03)*(.75+.25*sin(age*6))),false,7)
  draw_texture(altar,Vector2(0,566))
  var sel=-1
  for i in 2:
@@ -290,9 +295,11 @@ func hud():
    box(x-30,672-ht,60,ht,Color("050414cc"))
    if j>0:label("%.1f"%cd,x,650,20)
   if on:draw_rect(rect,GOLD,false,2)
+  draw_rect(rect.grow(3),Color("8a6a2c"),false,2)
+  jewel(Vector2(x,608),4,GOLD)
   box(x-24,661,48,19,BLACK,RIM)
   label(["M1","Q","E","R","Espaço","F"][j],x,675,13,GOLD)
-  label(SKILLS[job][j] if j<4 else ("Desvio" if j==4 else "Tônico ×"+str(p.pots)),x,699,14,IVORY,79)
+  label(SKILLS[job][j].get_slice(" ",0) if j<4 else ("Desvio" if j==4 else "Tônico ×"+str(p.pots)),x,699,14,IVORY,79)
  box(410,708,460,4,RIM)
  box(410,708,460.0 if h.lv==MAX_LEVEL else 460.0*h.xp/req_xp(),4,GOLD)
  label("I   Bolsa     T   Passivas",119,652,15)
@@ -323,25 +330,42 @@ func hud():
   if sel<4:label("Terceiro golpe e Q geram cargas   •   E consome",640,569,14,GOLD,442)
 
 func tip():
+ var R=preload("res://relics.gd")
  var o=hover_obj
- var x=mouse.x-344 if mouse.x>705 else mouse.x+20
- var y=clampf(mouse.y-90,14,414)
- var c=TONES[o.q]
- box(x,y,325,290,BLACK,c)
- item_icon(o,Vector2(x+32,y+34),42)
- label(o.title,x+187,y+32,17,c,260)
- label(QUALITY[o.q]+"  •  "+SLOT[o.slot]+"  •  Nv. "+str(o.lv)+"   +"+str(o.rank),x+187,y+59,14,IVORY,260)
  var old=h.gear[o.slot]
- var line=0
+ var rows=[]
  for k in 8:
   var v=o.aff.get(k,0)
   var delta=v-(old.aff.get(k,0) if old!=null else 0)
-  if v or delta:
-   label(bonus(k,v),x+18,y+87+line*19,14,IVORY,230,0)
-   if old!=null and delta:label("%+d"%delta,x+290,y+87+line*19,14,JADE if delta>0 else RED,54)
-   line+=1
- if o.rune>=0:para(INFO[o.rune],x+162,y+237,295,15,c)
- if old!=null:label("Em uso • "+old.title,x+162,y+278,14,SOFT,302)
+  if v or delta:rows.append([k,v,delta])
+ var perks=o.get("perks",[])
+ var tall=170+rows.size()*20+perks.size()*54+(44 if o.rune>=0 else 0)
+ var x=mouse.x-394 if mouse.x>680 else mouse.x+20
+ var y=clampf(mouse.y-90,8,712-tall)
+ var c=TONES[o.q]
+ box(x,y,374,tall,Color("0b070cfa"),c)
+ draw_rect(Rect2(x+3,y+3,368,76),Color(c,.16))
+ draw_rect(Rect2(x+6,y+6,362,tall-12),Color(c,.35),false,1)
+ item_icon(o,Vector2(x+43,y+41),54)
+ label(o.title,x+220,y+30,18,c,280)
+ label(QUALITY[o.q]+"  •  "+SLOT[o.slot],x+220,y+52,14,IVORY,280)
+ var diff=R.power(o)-(R.power(old) if old!=null else 0)
+ label("Poder "+str(R.power(o))+("   %+d"%diff if old!=null else ""),x+220,y+72,15,JADE if diff>=0 else RED,280)
+ var line=y+104
+ for row in rows:
+  label("◆ "+bonus(row[0],row[1]),x+18,line,14,IVORY,270,0)
+  if old!=null and row[2]:label(("▲ " if row[2]>0 else "▼ ")+str(absi(row[2])),x+340,line,14,JADE if row[2]>0 else RED,60)
+  line+=20
+ for i in perks:
+  draw_line(Vector2(x+18,line-8),Vector2(x+356,line-8),Color(c,.5),1)
+  label("✠ "+R.PERKS[i].n,x+18,line+10,15,GOLD,330,0)
+  para(R.PERKS[i].d,x+187,line+31,344,13,SOFT)
+  line+=54
+ if o.rune>=0:
+  para(INFO[o.rune],x+187,line+6,344,14,c)
+  line+=44
+ label("Nível "+str(o.lv)+"   •   Refino +"+str(o.rank),x+187,y+tall-36,13,SOFT,344)
+ label("Em uso: "+old.title if old!=null else "Espaço vazio",x+187,y+tall-16,13,SOFT,344)
 
 var lineage=preload("res://art/lineage.png")
 var portrait=preload("res://art/portraits.png")
@@ -387,3 +411,23 @@ func avatar(loc,offset):
   var progress=clampf(m.clock/(m.duration*m.CONTACT[m.strike]),0,1)
   fight.Ink.mark(self,19,loc-Vector2(0,52),124,progress,tint)
  show_actor(job,loc,m.pose(),Color(1.8,1.3,1.4) if p.flash>.065 else Color.WHITE)
+
+func sanctity(u,loc):
+ var rot=1.0 if h.depth else act/5.0
+ var boss=u.kind==5
+ var top=loc-Vector2(0,150 if boss else 78)
+ var halo=Color("fff0a8").lerp(Color("c2101f"),rot)
+ var size=34.0 if boss else 13.0
+ draw_arc(top,size,age*.6,age*.6+TAU*(1.0-rot*.35),28,halo,4 if boss else 2)
+ if boss:
+  for side in [-1,1]:
+   for i in 7:
+    var root=loc+Vector2(side*18,-92+i*6)
+    var tip=root+Vector2(side*(105-i*9),-58+i*17+sin(age*2+i)*5)
+    draw_line(root,tip,Color(halo,.55),7-i*.6)
+    if rot>.3:draw_line(tip,tip+Vector2(0,8+fposmod(age*22+i*9,24)),Color(.55,0,.04,.85),3)
+  for i in 10:draw_line(top,top+Vector2.from_angle(i*TAU/10+age*.3)*(size+22),Color(halo,.3),2)
+ elif rot>.3:
+  for i in 3:
+   var f=fposmod(age*.9+i*.33+u.id*.17,1.0)
+   draw_rect(Rect2(loc+Vector2(-14+i*14,-48+f*48),Vector2(3,5)),Color(.6,0,.04,1.0-f))
