@@ -11,5 +11,13 @@ func _init():
   assert(g.vfx.live.size()>0)
  for i in 8:await process_frame
  if DisplayServer.get_name()!="headless":root.get_texture().get_image().save_png("/tmp/v.png")
+ g.fight.casts.append({slot=0,pos=g.fight.p.pos,area=1.3})
+ for i in 4:await process_frame
+ assert(g.vfx.live.size()>0)
+ for id in g.vfx.SHEETS:
+  var s=g.vfx.SHEETS[id]
+  var t=g.vfx.texture(s[0])
+  assert(t.get_width()>=s[4]*s[2],id)
+  assert(t.get_height()>=ceil(s[1]/float(s[4]))*s[3],id)
  print("PASS vfx")
  quit()

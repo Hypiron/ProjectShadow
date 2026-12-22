@@ -45,7 +45,9 @@ BY_JOB liga Q/E/R de cada classe a um efeito). combat.gd enfileira em `casts` qu
 main.gd consome a fila por quadro e display.gd desenha depois de `draw_set_transform(Vector2.ZERO)`,
 nunca sob o deslocamento da câmera. Para acrescentar um efeito: exportar a folha para art/vfx,
 registrar em SHEETS com os números que o JSON informa e apontar em BY_JOB.
-Paletas em uso: dourada (sagrado), sangue, pálida (gelo) e podridão. Licença MIT em art/vfx.
+As seis classes têm efeito em Q, E e R, e os chefes tocam `vfx.BOSS` ao liberar o ataque
+(combat.gd enfileira slot 0 em release()). Paletas em uso: dourada (sagrado), sangue,
+pálida (gelo) e podridão. Licença MIT em art/vfx.
 
 ## Skills consultadas
 Pacote: `npx skills add gamedev-skills/awesome-gamedev-agent-skills`. Revisar antes de usar.
@@ -62,15 +64,19 @@ e regent (abyss) desenham auréola, asas e sangue, e a corrupção cresce com o 
 Os geradores conferem que nada sai da célula de 224x160, então mantenha as sobreposições dentro.
 
 ## Feito
-Efeitos de pixelfx nas técnicas E e R das seis classes,
+Efeitos de pixelfx em Q, E e R das seis classes e no ataque dos chefes,
+sangue e corpos no chão dos mapas de combate (land.gd, `_rot`, crescendo por ato),
 Auréolas, asas rasgadas e chagas nos monstros e chefes (no atlas, com sangue animado no jogo),
 Atos I–VI no mapa, Sem Fim ramificado, vila jogável, perks e tooltip, nomes de classes,
 habilidades, itens e chefes, auréolas/asas/corrupção nos inimigos, aviso de vida baixa.
 
+## Chão dos mapas
+`_rot` em land.gd desenha poças e corpos por célula do piso, com quantidade ligada ao ato
+(`_biome`). Nada ali pode usar `draw_set_transform`: a pintura corre sob o deslocamento da
+câmera e qualquer reset desloca o resto da cena. Use polígonos, como `_pool`.
+
 ## Pendente
 - Sprites próprios do herói (os monstros e chefes já têm auréola, asas e chagas no atlas)
-- Efeitos de Q para as classes 0, 1 e 5 e dos chefes (usar pixelfx)
 - Padrões e ataques novos de chefe
 - Textos de missões e narrativa no tema
-- Cadáveres e podridão nos mapas de combate
 - Moradores e corpos da vila mais variados

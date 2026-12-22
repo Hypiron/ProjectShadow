@@ -576,6 +576,7 @@ func prepare(e: Dictionary):
 			warn(e,e.pos,125,e.wind+0.4,26)
 
 func release(e: Dictionary):
+	if e.kind==5:casts.append({slot=0,pos=e.pos,area=1.3})
 	if e.intent==1:
 		var n = 1 if depth>=1 else 0
 		for j in range(-n,n+1):

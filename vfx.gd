@@ -7,10 +7,17 @@ const SHEETS={
  "inverno":["inverno",103,288,192,9,30,144,150,1.0],
  "missa":["missa",115,280,248,11,30,140,206,1.0],
  "miasma":["miasma",120,256,100,7,30,128,86,1.0],
- "serafim":["serafim",58,288,156,6,30,144,124,1.0]
+ "serafim":["serafim",58,288,156,6,30,144,124,1.0],
+ "penitencia":["penitencia",25,208,104,4,30,104,84,1.0],
+ "vitral":["vitral",91,264,112,7,30,24,96,1.0],
+ "acoite":["acoite",61,208,112,6,30,80,92,1.0],
+ "regente":["regente",97,288,208,9,30,144,164,1.0],
+ "ascensao":["ascensao",106,192,232,12,30,96,204,1.0]
 }
 # Técnica de cada classe: [Q, E, R]
-const BY_JOB=[["","juizo","fe"],["","inverno","inverno"],["miasma","miasma",""],["serafim","serafim","fe"],["missa","missa","missa"],["juizo","fe","fe"]]
+const BY_JOB=[["penitencia","juizo","fe"],["vitral","inverno","inverno"],["penitencia","miasma","miasma"],["serafim","serafim","fe"],["missa","missa","missa"],["acoite","juizo","ascensao"]]
+# O chefe abre o combate e repete a investida com o mesmo golpe de luz.
+const BOSS="regente"
 var live=[]
 var cache={}
 

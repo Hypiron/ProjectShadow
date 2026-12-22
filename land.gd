@@ -678,12 +678,58 @@ func paint(c:Node2D,player:Vector2) -> void:
 	for data in _props:
 		if border.has_point(data[0]):
 			_decorate(c,data,tm)
+	_rot(c,view,center)
 	# Fireflies, ash, dust and snow drift at different speeds.
 	for j in 81:
 		var vel := 25.0 if _biome==3 else -15.0
 		var a := Vector2(fposmod(j*629.1+sin(j+tm*0.5)*21-center.x,1440)-720,fposmod(j*239.6+tm*vel*(1+(j%5)*0.2)-center.y,840)-420)
 		var t := 0.3+0.18*sin(j+tm*1.4)
 		c.draw_rect(Rect2(center+a,Vector2(2,3)),Color(_aura,t))
+
+# Santidade corrompida: sangue seco e corpos no chão, crescendo a cada ato.
+# Sem draw_set_transform: a pintura corre sob o deslocamento da câmera.
+func _pool(c:Node2D,at:Vector2,r:float,col:Color) -> void:
+	var pts := PackedVector2Array()
+	for j in 14:
+		var g := j*TAU/14.0
+		pts.append(at+Vector2(cos(g)*r,sin(g)*r*0.5))
+	c.draw_colored_polygon(pts,col)
+
+func _rot(c:Node2D,view:Rect2,_center:Vector2) -> void:
+	var level:int = 6 if _biome==6 else _biome
+	if level<1: return
+	var blood := Color(0.34,0.015,0.05)
+	var bone := Color(0.76,0.71,0.58)
+	var cloth := Color(0.17,0.13,0.17)
+	for idx in _map_cells.size():
+		var p:Vector2 = _map_cells[idx]
+		if not view.has_point(p): continue
+		var n:int = (idx*2654435761) % 997
+		if n >= level*62: continue
+		var q := float(n%37)/37.0
+		var seat := p+Vector2(q*72-36,float(n%23)-11)
+		_pool(c,seat,9+q*13,Color(blood,0.3+0.06*level))
+		if n%5 < level-1:
+			_pool(c,seat+Vector2(13+q*16,5+q*5),4+q*6,Color(blood,0.4))
+		if n%13 >= level: continue
+		# Um corpo caído: manto, costelas, crânio e um braço estendido.
+		var f := -1.0 if n%2 else 1.0
+		var tilt := (q-0.5)*0.42
+		var cs := cos(tilt)
+		var sn := sin(tilt)
+		var at := func(x:float,y:float) -> Vector2:
+			var u := x*f
+			var v := y*0.7
+			return seat+Vector2(u*cs-v*sn,u*sn+v*cs)
+		_pool(c,at.call(0,6),19,Color(blood,0.44))
+		c.draw_colored_polygon(PackedVector2Array([at.call(-15,-5),at.call(7,-10),at.call(13,6),at.call(-13,6)]),cloth)
+		c.draw_colored_polygon(PackedVector2Array([at.call(-15,-5),at.call(-4,-8),at.call(-2,5),at.call(-13,6)]),cloth.lightened(0.12))
+		for j in 3:
+			c.draw_line(at.call(j*5-4,-7),at.call(j*5-6,5),bone.darkened(0.22),2)
+		c.draw_line(at.call(-13,-3),at.call(-26,-9),bone.darkened(0.3),3)
+		c.draw_line(at.call(11,2),at.call(23,9),bone.darkened(0.35),3)
+		c.draw_circle(at.call(14,-11),6,bone)
+		c.draw_circle(at.call(16,-12),2,Color(0.05,0.02,0.04))
 
 func mini(c:Node2D,player:Vector2,box:Rect2,visited:Array=[],enemies:Array=[]) -> void:
 	var area := _bounds.grow(92)
