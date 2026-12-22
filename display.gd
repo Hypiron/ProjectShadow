@@ -192,7 +192,10 @@ func world():
    tint*=Color(1.3,1.18,.85).lerp(Color(1.05,.6,.62),1.0 if h.depth else act/5.0)
    sanctity(u,loc)
   if player:avatar(loc,offset)
-  else:sprite(k,loc,u.face,u.moving,u.attack,u.flash,1.24 if marked else 1.05,tint)
+  else:
+   # Escala do guia: comum 0,75-0,9x; elite 1,1-1,25x; chefe 1,6-1,8x do jogador.
+   var mag=1.7 if u.kind==5 else (1.18 if marked else 0.86)
+   sprite(k,loc,u.face,u.moving,u.attack,u.flash,mag,tint)
   if not player:
    var z=loc.y-(158 if u.kind==5 else (111 if marked or k in [8,10] else 79))
    box(loc.x-24,z,48,5,BLACK)
@@ -240,6 +243,7 @@ func world():
   if over or loc.distance_to(mouse)<15:hover_obj=d.item
  hud()
  if big_map:map_panel(Rect2(150,70,980,520))
+ telegraph_over_hud(offset)
  if hover_obj!=null and state=="play":tip()
 
 func map_panel(ar):
@@ -250,6 +254,26 @@ func map_panel(ar):
  for u in fight.enemies:
   draw_circle(origin+iso(u.pos)*k,4 if u.id==target_id else 2,RED)
  for i in h.visited:draw_circle(origin+iso(land.shrines[i])*k,4,Color("4a4742"))
+
+# Contrato: nenhum adorno de HUD compete com o telegraphing.
+# Um aviso de raio maior que 2 tiles (160 px) baixa o HUD para 55% e é redesenhado por cima.
+const TELEGRAPH_TILE:float=80.0
+const HUD_DIMMED:float=0.55
+
+func big_warning() -> bool:
+ for w in fight.warnings:
+  if w.r>TELEGRAPH_TILE*2.0:return true
+ return false
+
+func telegraph_over_hud(offset):
+ if not big_warning():return
+ draw_set_transform(offset)
+ for w in fight.warnings:
+  if w.r<=TELEGRAPH_TILE*2.0:continue
+  var at=fight.project(w.pos)
+  fight.Ink.mark(self,21,at,w.r*2.16,0,fight.HARM)
+  fight.Ink.mark(self,21,at,w.r*2.16*w.timer/w.total,0,Color("ffe6ab"))
+ draw_set_transform(Vector2.ZERO)
 
 func hud():
  var p=fight.p
@@ -278,7 +302,8 @@ func hud():
   label(message,640,558,16,GOLD,968)
  if p.hp<p.maxhp*.3:
   for n in 8:draw_rect(Rect2(n*7,n*7,1280-n*14,720-n*14),Color(.65,0,.03,(.28-n*.03)*(.75+.25*sin(age*6))),false,7)
- draw_texture(altar,Vector2(0,566))
+ var dim=HUD_DIMMED if big_warning() else 1.0
+ draw_texture(altar,Vector2(0,566),Color(1,1,1,dim))
  var sel=-1
  for i in 2:
   var at=Vector2(320+640*i,649)

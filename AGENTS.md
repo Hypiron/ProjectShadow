@@ -49,6 +49,19 @@ As seis classes têm efeito em Q, E e R, e os chefes tocam `vfx.BOSS` ao liberar
 (combat.gd enfileira slot 0 em release()). Paletas em uso: dourada (sagrado), sangue,
 pálida (gelo) e podridão. Licença MIT em art/vfx.
 
+## Contratos do guia (documento do estúdio)
+Decisões travadas no documento de design, já no código:
+- **Corrupção** = `act / 5`, uma curva só para paleta, podridão, auréolas e vila.
+- **Escala**: comum 0,86x; elite 1,18x; chefe 1,7x do jogador (display.gd, `world()`).
+  Props de cobertura nunca passam de 132 px, senão escondem o jogador.
+- **Telegraph acima do HUD**: aviso de raio > 2 tiles (160 px) baixa o HUD para 55% e é
+  redesenhado por cima (`big_warning`, `telegraph_over_hud`, `HUD_DIMMED` em display.gd).
+  Ouro é cor de UI; vermelho saturado é cor de perigo. Nunca troque.
+- **Podridão por ato**: `ROT_PER_100` em land.gd traz props por 100 tiles (0, 6, 12, 19, 25, 31).
+- **Ato I travado**: zona de 120 s, 10 salas, pool completo de afixos desde o tier 1,
+  e elite de arquétipo próprio (o Ostensório).
+- **Pacing**: 96 a 144 s por zona, 7 a 9 encontros, no máximo dois elites seguidos.
+
 ## Chefes
 `signature()` em combat.gd escolhe o golpe do regente (`stats.regent`, 0 a 5 = ato). Até a fase 2
 sai o golpe de abertura; da fase 3 em diante, `late()`, mais longo e mais denso. Os nomes ficam em

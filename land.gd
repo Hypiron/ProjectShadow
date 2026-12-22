@@ -688,6 +688,8 @@ func paint(c:Node2D,player:Vector2) -> void:
 
 # Santidade corrompida: sangue seco e corpos no chão, crescendo a cada ato.
 # Sem draw_set_transform: a pintura corre sob o deslocamento da câmera.
+const ROT_PER_100: Array = [0, 6, 12, 19, 25, 31, 31]
+
 func _pool(c:Node2D,at:Vector2,r:float,col:Color) -> void:
 	var pts := PackedVector2Array()
 	for j in 14:
@@ -704,8 +706,9 @@ func _rot(c:Node2D,view:Rect2,_center:Vector2) -> void:
 	for idx in _map_cells.size():
 		var p:Vector2 = _map_cells[idx]
 		if not view.has_point(p): continue
+		# Tabela do guia: props de podridão por 100 tiles, ato I a VI.
 		var n:int = (idx*2654435761) % 997
-		if n >= level*62: continue
+		if n >= ROT_PER_100[clampi(level,0,6)] * 10: continue
 		var q := float(n%37)/37.0
 		var seat := p+Vector2(q*72-36,float(n%23)-11)
 		_pool(c,seat,9+q*13,Color(blood,0.3+0.06*level))
