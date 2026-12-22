@@ -70,9 +70,20 @@ Aba de talentos (main.gd, `talents`): mapa único com os seis ramos em roda, zoo
 teclas + e −, e botões − / Centro / +. `tree_points(b)` dá as posições de um ramo; nós fora da
 área de desenho são descartados. A coluna direita mostra o nó selecionado e as passivas da classe.
 
+## Atalhos
+Todo atalho vive em keybinds.gd, no padrão de Path of Exile 2: WASD anda, Espaço esquiva,
+Q/E/R são técnicas, 1 e F usam o tônico, I bolsa, C vocação, P passivas, B inscrições,
+J crônica, M mapa, Tab sobrepõe o minimapa, Esc fecha, F11 tela cheia, F10 silencia.
+`Keybinds.is_action(tecla,"acao")`, `skill_slot`, `quick_slot` e `slot_label` são a interface;
+main.gd não cita tecla nenhuma. Para remapear, troque só a lista em keybinds.gd, e o rótulo
+no slot do HUD acompanha sozinho.
+
 ## HUD
-Faixa inferior de 88 px: barras finas de vida e éter nas laterais, seis slots ao centro, barra de
-XP acima. O centro da tela fica livre. O telegraph grande continua atenuando tudo isso para 55%.
+Faixa inferior de 102 px no estilo PoE 2: orbe de vida à esquerda (com o anel de guarda por fora),
+orbe de éter à direita, seis slots quadrados ao centro com moldura de bronze velho (#8c6d3f),
+tecla no canto, custo de éter no rodapé e varredura radial de recarga (`sweep`). Os orbes usam
+`orb()`, com líquido que oscila e aro ornamentado. Tooltip do slot nasce centralizado acima da
+barra, com filete e joia. O centro da tela fica livre. O telegraph grande continua atenuando tudo isso para 55%.
 
 ## História
 `PROLOGUE` em chronicle.gd traz um parágrafo por ato, mostrado na entrada da primeira zona de cada

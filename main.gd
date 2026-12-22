@@ -41,34 +41,43 @@ func _process(delta):
   beat+=1
  queue_redraw()
 
+# Todo atalho passa por keybinds.gd. Para remapear, edite lá, não aqui.
 func _input(e):
  if testing:return
  if e is InputEventKey and e.pressed and not e.echo:
   var k=e.physical_keycode
-  if k==KEY_ESCAPE:back()
-  elif k==KEY_F11:
+  if Keybinds.is_action(k,"close"):back()
+  elif Keybinds.is_action(k,"fullscreen"):
    var full=DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN
    DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
-  elif k==KEY_M:
+  elif Keybinds.is_action(k,"mute"):
    muted=not muted
    AudioServer.set_bus_mute(0,muted)
-  elif state=="intro" and k in [KEY_ENTER,KEY_SPACE]:page("play")
-  elif state=="tree" and k in [KEY_EQUAL,KEY_KP_ADD]:zoom_tree(.25)
-  elif state=="tree" and k in [KEY_MINUS,KEY_KP_SUBTRACT]:zoom_tree(-.25)
-  elif state=="hub" and k==KEY_SPACE:dash_village()
-  elif state=="hub" and k in [KEY_F,KEY_V,KEY_E]:use_station(near_station())
+  elif state=="intro" and Keybinds.is_action(k,"confirm"):page("play")
+  elif state=="tree" and Keybinds.is_action(k,"zoom_in"):zoom_tree(.25)
+  elif state=="tree" and Keybinds.is_action(k,"zoom_out"):zoom_tree(-.25)
+  elif state=="hub" and Keybinds.is_action(k,"dodge"):dash_village()
+  elif state=="hub" and (Keybinds.is_action(k,"interact") or k==KEY_E):use_station(near_station())
   elif state in ["play","hub"] or state in pages:
-   var tab=[KEY_I,KEY_T,KEY_B,KEY_J,KEY_P].find(k)
+   # Painéis: I bolsa, C/G vocação, P passivas, B inscrições, J crônica, M mapa.
+   var tab=-1
+   if Keybinds.is_action(k,"inventory"):tab=0
+   elif Keybinds.is_action(k,"passives"):tab=1
+   elif k==KEY_B:tab=2
+   elif Keybinds.is_action(k,"journal"):tab=3
+   elif Keybinds.is_action(k,"character") or (state!="play" and Keybinds.is_action(k,"skills")):tab=4
+   elif Keybinds.is_action(k,"map"):tab=3
    if tab>=0:
     codex=h.zone
     if state==pages[tab]:back()
     else:page(pages[tab])
    elif state=="play":
-    if k==KEY_V:interact()
-    if k==KEY_G:collect()
-    if k==KEY_TAB:big_map=not big_map
-    var idx=[KEY_Q,KEY_E,KEY_R,KEY_SPACE,KEY_F].find(k)
-    if idx>=0:keys_once[idx+1]=true
+    if Keybinds.is_action(k,"interact"):interact()
+    if Keybinds.is_action(k,"pickup"):collect()
+    if Keybinds.is_action(k,"map_overlay"):big_map=not big_map
+    var idx=Keybinds.skill_slot(k)
+    if idx<0 and Keybinds.quick_slot(k)==0:idx=5
+    if idx>0:keys_once[idx]=true
  if e is InputEventMouseButton and state=="tree" and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
   zoom_tree(.18 if e.button_index==MOUSE_BUTTON_WHEEL_UP else -.18)
   return

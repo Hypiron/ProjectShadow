@@ -1,4 +1,5 @@
 extends "res://journey.gd"
+const Keybinds=preload("res://keybinds.gd")
 const GOLD=Color("d7af70")
 const IVORY=Color("f3e4c9")
 const SOFT=Color("bcb3b2")
@@ -275,6 +276,43 @@ func telegraph_over_hud(offset):
   fight.Ink.mark(self,21,at,w.r*2.16*w.timer/w.total,0,Color("ffe6ab"))
  draw_set_transform(Vector2.ZERO)
 
+# Orbe de vida/mana: vidro escuro, líquido que sobe, aro de metal e brilho.
+func orb(center:Vector2,radius:float,frac:float,liquid:Color,ring:Color,dim:float=1.0):
+ draw_circle(center,radius+5,Color("06050bee"))
+ draw_circle(center,radius,Color(.04,.03,.06,.95*dim))
+ var level=center.y+radius-2*radius*clampf(frac,0,1)
+ var pts=PackedVector2Array()
+ var steps=40
+ for i in steps+1:
+  var x=center.x-radius+2*radius*i/float(steps)
+  var dx=x-center.x
+  var dy=sqrt(maxf(0.,radius*radius-dx*dx))
+  var top=maxf(level+sin(age*1.7+i*.35)*2.0,center.y-dy)
+  pts.append(Vector2(x,top))
+ for i in range(steps,-1,-1):
+  var x=center.x-radius+2*radius*i/float(steps)
+  var dx=x-center.x
+  var dy=sqrt(maxf(0.,radius*radius-dx*dx))
+  pts.append(Vector2(x,center.y+dy))
+ if frac>0.004:
+  draw_colored_polygon(pts,Color(liquid,.92*dim))
+  draw_colored_polygon(pts,Color(liquid.lightened(.35),.22*dim))
+ draw_circle(center-Vector2(radius*.3,radius*.42),radius*.22,Color(1,1,1,.10*dim))
+ draw_arc(center,radius+2,0,TAU,54,Color(ring,.95*dim),3)
+ draw_arc(center,radius+6,0,TAU,54,Color("8c6d3f",.75*dim),2)
+ for i in 4:
+  var a=PI*.25+i*TAU/4.0
+  jewel(center+Vector2.from_angle(a)*(radius+6),4,Color("c9a357",dim))
+
+# Varredura radial de recarga, igual à dos slots do PoE 2.
+func sweep(center:Vector2,radius:float,frac:float):
+ if frac<=0.004:return
+ var pts=PackedVector2Array([center])
+ var steps=maxi(3,int(28*frac))
+ for i in steps+1:
+  pts.append(center+Vector2.from_angle(-PI*.5+TAU*frac*i/float(steps))*radius)
+ draw_colored_polygon(pts,Color(.02,.02,.05,.72))
+
 func hud():
  var p=fight.p
  box(14,15,383,97,Color("080811e8"),RIM)
@@ -303,50 +341,58 @@ func hud():
  if p.hp<p.maxhp*.3:
   for n in 8:draw_rect(Rect2(n*7,n*7,1280-n*14,720-n*14),Color(.65,0,.03,(.28-n*.03)*(.75+.25*sin(age*6))),false,7)
  var dim=HUD_DIMMED if big_warning() else 1.0
- # Faixa inferior enxuta: barras finas nas laterais, seis slots ao centro.
- draw_rect(Rect2(0,632,1280,88),Color(0,0,.02,.62*dim))
- draw_line(Vector2(0,632),Vector2(1280,632),Color(GOLD,.35*dim),1)
+ # Base ancorada: orbes nas pontas, barra de ações no centro.
+ draw_rect(Rect2(0,618,1280,102),Color(.02,.016,.03,.74*dim))
+ draw_line(Vector2(0,618),Vector2(1280,618),Color("8c6d3f",.55*dim),2)
+ draw_line(Vector2(0,621),Vector2(1280,621),Color(0,0,0,.6*dim),1)
  var sel=-1
- for i in 2:
-  var amount=int(p.mp if i else p.hp)
-  var total=100 if i else p.maxhp
-  var frac=clampf(float(amount)/total,0,1)
-  var shade=Color("1777dc" if i else "c2173b")
-  var bx=96+i*876
-  box(bx,662,208,14,Color("0a0810dd"),Color(GOLD,.35*dim))
-  box(bx+2,664,204.0*frac,10,Color(shade,dim))
-  label(("ÉTER" if i else "VIDA")+"  "+str(amount)+" / "+str(total),bx+104,658,13,Color(IVORY,dim),208)
-  if i==0 and frac<.25:draw_rect(Rect2(bx,662,208,14),Color(RED,.5+.4*sin(age*9)),false,2)
+ # Esquerda: vida, com o anel de éter de guarda por fora.
+ orb(Vector2(100,660),46,float(p.hp)/maxf(1,p.maxhp),Color("b01028"),Color("c7343f"),dim)
+ if fight.arts.guard>0:draw_arc(Vector2(100,660),56,-PI*.5,-PI*.5+TAU*minf(1.,fight.arts.guard/4.),48,Color("49d9f2",.9*dim),4)
+ label(str(int(p.hp))+" / "+str(p.maxhp),100,666,16,Color(IVORY,dim),120)
+ # Direita: éter.
+ orb(Vector2(1180,660),46,p.mp/100.0,Color("12407f"),Color("2f6fc4"),dim)
+ label(str(int(p.mp))+" / 100",1180,666,16,Color(IVORY,dim),120)
+ if p.hp<p.maxhp*.25:draw_arc(Vector2(100,660),51,0,TAU,48,Color(RED,.4+.4*sin(age*9)),3)
  for j in 6:
-  var x=440+80*j
-  var rect=Rect2(x-30,644,60,60)
+  var x=446+80*j
+  var rect=Rect2(x-31,638,62,62)
   var on=rect.has_point(mouse)
   if on and not big_map:sel=j
-  draw_rect(rect,Color(GOLD,.35*dim),false,1)
-  icon(job,j,Vector2(x,674),58,Color(1,1,1,dim))
+  draw_rect(Rect2(x-34,635,68,68),Color("06050b",.9*dim))
+  draw_rect(rect,Color(.05,.04,.07,.9*dim))
+  icon(job,j,Vector2(x,669),58,Color(1,1,1,dim))
   var cd=p.cd[j]
   if cd>.01:
    var span=[p.interval,2.,(3. if fight.modded("eclipse") else 5.)+(2. if h.oath==3 else 0.),16.,1.25,1.][j]
-   var ht=60*clampf(cd/span,0,1)
-   box(x-30,704-ht,60,ht,Color("050414cc"))
-   if j>0:label("%.1f"%cd,x,682,18,Color(IVORY,dim))
-  label(["M1","Q","E","R","Esp","F"][j],x,656,12,Color(GOLD,dim),58)
-  label(SKILLS[job][j].get_slice(" ",0) if j<4 else ("Desvio" if j==4 else "Tônico ×"+str(p.pots)),x,718,12,Color(IVORY,dim),78)
-  if on:draw_rect(rect,GOLD,false,2)
- box(410,638,460,3,Color(RIM,dim))
- box(410,638,460.0 if h.lv==MAX_LEVEL else 460.0*h.xp/req_xp(),3,Color(GOLD,dim))
- label("I Bolsa   T Passivas   B Vocação   P Pactos",200,700,12,Color(SOFT,dim),300)
- label("V Usar   G Coletar   J Crônica   Esc Pausa",1080,700,12,Color(SOFT,dim),300)
+   sweep(Vector2(x,669),31,clampf(cd/span,0,1))
+   if j>0:label("%.1f"%cd,x,676,18,Color(IVORY,dim))
+  # moldura metálica chanfrada
+  draw_rect(rect,Color("8c6d3f",(1.0 if on else .7)*dim),false,2)
+  draw_line(Vector2(x-31,639),Vector2(x+31,639),Color(1,.92,.75,.18*dim),1)
+  label(Keybinds.slot_label(j),x-20,650,12,Color("c9a357",dim),30)
+  var cost=[0,20,35,0,0,0][j]
+  if cost:label(str(cost),x+20,698,12,Color("6fa9e8",dim),30)
+  if j==5:label("×"+str(p.pots),x+18,650,12,Color(IVORY,dim),30)
+ box(410,626,460,3,Color(RIM,dim))
+ box(410,626,460.0 if h.lv==MAX_LEVEL else 460.0*h.xp/req_xp(),3,Color("c9a357",dim))
+ label("I Bolsa   P Passivas   C Vocação   B Inscrições",300,714,12,Color(SOFT,dim),300)
+ label("V Usar   G Coletar   J Crônica   Tab Mapa",980,714,12,Color(SOFT,dim),300)
  if toast>0:
   box(146,532,988,38,Color("07070cda"))
   label(message,640,558,16,GOLD,968)
  if p.hp<p.maxhp*.3:
   for n in 6:draw_rect(Rect2(n*9,n*9,1280-n*18,720-n*18),Color(.7,0,.03,(.2-n*.03)*(.7+.3*sin(age*6))),false,9)
- if p.buff>0:label(SKILLS[job][3]+"   %.1f s"%p.buff,640,600,15,GOLD,200)
+ if p.buff>0:label(SKILLS[job][3]+"   %.1f s"%p.buff,640,596,15,GOLD,240)
+ # Tooltip centralizado no topo da barra, com cabeçalho e filete ornamentado.
  if sel>=0:
-  var cost=[0,20,35,0,0,0][sel]
-  panel(482,540,370,54)
-  label((SKILLS[job][sel] if sel<4 else ("Desvio" if sel==4 else "Tônico"))+("   •   "+str(cost)+" de éter" if cost else ""),667,573,17,GOLD,350)
+  var title=SKILLS[job][sel] if sel<4 else ("Desvio" if sel==4 else "Tônico")
+  var cost2=[0,20,35,0,0,0][sel]
+  panel(452,528,376,76)
+  label(title,640,556,19,Color("e8d9a8"),356)
+  draw_line(Vector2(492,566),Vector2(788,566),Color("8c6d3f",.8),1)
+  jewel(Vector2(640,566),4,Color("c9a357"))
+  label((str(cost2)+" de éter   •   " if cost2 else "")+Keybinds.slot_label(sel),640,588,14,SOFT,356)
 
 func tip():
  var R=preload("res://relics.gd")
