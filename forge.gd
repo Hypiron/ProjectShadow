@@ -82,6 +82,7 @@ func roll(place,quality):
  return {perks=preload("res://relics.gd").pick(dice,quality),design=idx,seal=seal,slot=place,q=quality,aff=aff,rune=rune,title=title,lv=h.lv,rank=0}
 
 const MAX_LEVEL=100
+const Talents=preload("res://talents.gd")
 const CROWNS=[
  ["Ponta de lança","Mais 12% de dano a até 160 unidades."],
  ["Racha-couraça","Acertos críticos fraturam por 1,4 s. Recarga de 5 s."],
@@ -220,6 +221,19 @@ func attributes():
   var soft=[115,300,42,115,80,74,38,38][i]
   if sum[i]>soft:sum[i]=soft+roundi((sum[i]-soft)*.4)
  var result={biome=6 if h.depth>0 else floori(h.zone/8.0),oath=h.oath,job=job,regent=(h.depth%6 if h.depth>0 else floori(h.zone/8.0)),hp=[164,116,132,124,138,157][job]+sum[1]+(h.lv-1)*4,atk=1.0+(h.lv-1)*0.018+sum[0]*.01,speed=[295,300,333,322,289,288][job]*(1+sum[7]*.01),crit=minf(.8,.09+sum[2]*.01),taken=maxf(.38,1-sum[6]*.01),haste=1+sum[4]*.01,area=1+sum[5]*.01,spell=1+sum[3]*.01,pots=4,mods=mods}
+ # Pedras-chave: efeito grande e preço real.
+ for n in h.nodes:
+  var km=Talents.keystone_mod(crown(n)) if crown(n)>=0 else ""
+  if km=="":continue
+  result.mods.append(km)
+  match km:
+   "k_iron":
+    result.hp=roundi(result.hp*1.25)
+    result.crit=0.0
+   "k_void":result.taken*=1.12
+   "k_orbit":
+    result.area*=.70
+    result.spell*=1.45
  for row in class_passives():
   match row[3]:
    "hp":

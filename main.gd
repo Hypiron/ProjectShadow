@@ -78,12 +78,29 @@ func _input(e):
     var idx=Keybinds.skill_slot(k)
     if idx<0 and Keybinds.quick_slot(k)==0:idx=5
     if idx>0:keys_once[idx]=true
- if e is InputEventMouseButton and state=="tree" and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
-  zoom_tree(.18 if e.button_index==MOUSE_BUTTON_WHEEL_UP else -.18)
+ if state=="tree" and e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+  zoom_tree(.18 if e.button_index==MOUSE_BUTTON_WHEEL_UP else -.18,e.position)
+  return
+ if state=="tree" and e is InputEventMouseButton and e.button_index in [1,3] and TREE_RECT.has_point(e.position):
+  # Arrasto do mapa com o botão esquerdo ou do meio.
+  if e.pressed:
+   tree_grab=e.position
+   tree_drag=e.button_index==3
+  else:
+   tree_drag=false
+ if state=="tree" and e is InputEventMouseMotion:
+  if tree_drag or (e.button_mask&MOUSE_BUTTON_MASK_LEFT and tree_grab.distance_to(e.position)>6 and TREE_RECT.has_point(e.position)):
+   tree_drag=true
+   tree_pan+=e.relative
+   clamp_pan()
   return
  if e is InputEventMouseButton and e.button_index in [1,2]:
   if not e.pressed:
    blocked=false
+   return
+  if state=="play" and e.button_index==1 and e.pressed and Rect2(604,702,72,18).has_point(e.position):
+   blocked=true
+   back()
    return
   if state=="play" and e.position.y>=605 and e.position.x>=400 and e.position.x<880:
    blocked=true
@@ -425,21 +442,37 @@ func unlearn(i):
  h.nodes.erase(i)
  update_build()
 
-var tree_zoom:float=0.68
+# Área da árvore: tudo é recortado aqui dentro, abaixo das abas e à esquerda do painel.
+const TREE_RECT=Rect2(60,170,820,500)
+var tree_zoom:float=0.78
 var tree_pan:Vector2=Vector2.ZERO
+var tree_drag:=false
+var tree_grab:=Vector2.ZERO
 
-func zoom_tree(step):
- tree_zoom=clampf(tree_zoom+step,0.55,1.8)
+func zoom_tree(step,focus=Vector2(470,420)):
+ # Zoom centrado no cursor: o ponto sob o mouse fica parado.
+ var before=tree_zoom
+ tree_zoom=clampf(tree_zoom+step,0.45,2.0)
+ var origin=TREE_RECT.get_center()
+ var world=(focus-origin-tree_pan)/before
+ tree_pan=focus-origin-world*tree_zoom
+ clamp_pan()
+
+func clamp_pan():
+ # Limite de arrasto: o jogador não consegue se perder longe do centro.
+ var span=300.0*tree_zoom
+ tree_pan.x=clampf(tree_pan.x,-span,span)
+ tree_pan.y=clampf(tree_pan.y,-span,span)
 
 func reset_tree():
- tree_zoom=0.68
+ tree_zoom=0.78
  tree_pan=Vector2.ZERO
 
-# Aba única: os seis ramos no mesmo mapa, com zoom e arrasto.
+# Posição de cada nó de um ramo, em coordenadas da árvore.
 func tree_points(b):
  var out=[]
  var ang=b*TAU/6.0-PI*.5
- var base=Vector2(470,430)+Vector2.from_angle(ang)*96
+ var base=TREE_RECT.get_center()+Vector2.from_angle(ang)*96
  var side=Vector2.from_angle(ang)
  var up=side.orthogonal()
  for n in 24:
@@ -448,71 +481,172 @@ func tree_points(b):
   out.append(base+side*(18+step*23)+up*lane*26)
  return out
 
+# Corta um segmento contra o retângulo da árvore (Liang-Barsky).
+func clip_line(a:Vector2,b:Vector2,r:Rect2):
+ var d=b-a
+ var t0=0.0
+ var t1=1.0
+ for side in 4:
+  var pp=[-d.x,d.x,-d.y,d.y][side]
+  var qq=[a.x-r.position.x,r.end.x-a.x,a.y-r.position.y,r.end.y-a.y][side]
+  if absf(pp)<0.00001:
+   if qq<0:return []
+   continue
+  var t=qq/pp
+  if pp<0:
+   if t>t1:return []
+   t0=maxf(t0,t)
+  else:
+   if t<t0:return []
+   t1=minf(t1,t)
+ return [a+d*t0,a+d*t1]
+
+# Glifos no lugar das siglas: desenho vetorial, um por atributo.
+func glyph(kind:int,p:Vector2,r:float,col:Color):
+ match kind:
+  0: # espada
+   draw_line(p+Vector2(0,r*.8),p+Vector2(0,-r*.9),col,maxf(1,r*.18))
+   draw_line(p+Vector2(-r*.5,r*.25),p+Vector2(r*.5,r*.25),col,maxf(1,r*.16))
+  1: # coração
+   draw_circle(p+Vector2(-r*.32,-r*.18),r*.38,col)
+   draw_circle(p+Vector2(r*.32,-r*.18),r*.38,col)
+   draw_colored_polygon(PackedVector2Array([p+Vector2(-r*.66,0),p+Vector2(r*.66,0),p+Vector2(0,r*.88)]),col)
+  2: # mira
+   draw_arc(p,r*.62,0,TAU,20,col,maxf(1,r*.16))
+   draw_line(p+Vector2(-r*.9,0),p+Vector2(-r*.3,0),col,maxf(1,r*.14))
+   draw_line(p+Vector2(r*.3,0),p+Vector2(r*.9,0),col,maxf(1,r*.14))
+  3: # escudo
+   draw_colored_polygon(PackedVector2Array([p+Vector2(-r*.62,-r*.6),p+Vector2(r*.62,-r*.6),p+Vector2(r*.5,r*.35),p+Vector2(0,r*.9),p+Vector2(-r*.5,r*.35)]),col)
+  4: # orbe
+   draw_circle(p,r*.56,col)
+   draw_arc(p,r*.85,0,TAU,20,Color(col,.5),maxf(1,r*.12))
+  5: # arco
+   draw_arc(p+Vector2(r*.25,0),r*.8,PI*.55,PI*1.45,18,col,maxf(1,r*.16))
+   draw_line(p+Vector2(-r*.33,-r*.64),p+Vector2(-r*.33,r*.64),col,maxf(1,r*.12))
+  6: # ampulheta
+   draw_colored_polygon(PackedVector2Array([p+Vector2(-r*.6,-r*.75),p+Vector2(r*.6,-r*.75),p+Vector2(0,0)]),col)
+   draw_colored_polygon(PackedVector2Array([p+Vector2(-r*.6,r*.75),p+Vector2(r*.6,r*.75),p+Vector2(0,0)]),col)
+  _: # bota
+   draw_colored_polygon(PackedVector2Array([p+Vector2(-r*.4,-r*.8),p+Vector2(r*.1,-r*.8),p+Vector2(r*.1,r*.3),p+Vector2(r*.8,r*.4),p+Vector2(r*.8,r*.8),p+Vector2(-r*.4,r*.8)]),col)
+
+# Moldura por hierarquia: atributo, notável e pedra-chave.
+func node_frame(p:Vector2,r:float,tier:int,rim:Color,owned:bool):
+ draw_circle(p,r+3,Color(.02,.02,.04,.95))
+ match tier:
+  Talents.KEYSTONE:
+   var pts=PackedVector2Array()
+   for i in 4:pts.append(p+Vector2.from_angle(i*TAU/4.0-PI*.5)*(r*1.5))
+   draw_colored_polygon(pts,Color("16101c") if not owned else Color("3a1f2a"))
+   for i in 4:draw_line(pts[i],pts[(i+1)%4],rim,2.5)
+   draw_arc(p,r*1.12,0,TAU,30,Color(rim,.75),2)
+   if owned:draw_arc(p,r*1.8,0,TAU,36,Color(rim,.30+.18*sin(age*2.4)),3)
+  Talents.NOTABLE:
+   draw_circle(p,r,Color("2a1830") if owned else Color(.03,.03,.05))
+   draw_arc(p,r,0,TAU,28,rim,2.5)
+   for i in 6:
+    var a2=i*TAU/6.0
+    draw_line(p+Vector2.from_angle(a2)*r,p+Vector2.from_angle(a2)*(r+4),rim,2)
+   if owned:draw_arc(p,r+6,0,TAU,28,Color(rim,.35),1)
+  _:
+   draw_circle(p,r,Color("231a2c") if owned else Color(.03,.03,.05))
+   draw_arc(p,r,0,TAU,20,rim,2)
+
+func node_tier(kind:Array)->int:
+ if kind[0]==-2:return Talents.KEYSTONE if kind[1]%4==3 else Talents.NOTABLE
+ return Talents.NOTABLE if kind[0]==-1 else Talents.MINOR
+
+# Caminho mais curto até o nó sob o mouse, para o destaque tracejado.
+func path_to(i:int)->Array:
+ var out=[]
+ var cur=i
+ var guard=0
+ while cur>=0 and cur not in h.nodes and guard<40:
+  out.append(cur)
+  cur=node_parent(cur)
+  guard+=1
+ return out
+
 func talents():
  var zoom=tree_zoom
- var origin=Vector2(470,430)
+ var origin=TREE_RECT.get_center()
  var at=func(p):return origin+(p-origin)*zoom+tree_pan
  var learned=0
  for j in 6:
   for a2 in 24:
    if node_id(j,a2) in h.nodes:learned+=1
+ # Moldura e fundo do viewport. Nada é desenhado fora daqui.
+ draw_rect(TREE_RECT,Color(.015,.012,.025,.55))
+ draw_rect(TREE_RECT,Color("8c6d3f",.5),false,2)
+ var hover_path=path_to(selected_node) if selected_node>=0 else []
  for b in 6:
   var col=Color.from_hsv(.083+.14*b,.48,.97)
   var pts=tree_points(b)
   for n in 24:
    var i=node_id(b,n)
    var par=node_parent(i)
-   if par<0:
-    draw_line(at.call(origin),at.call(pts[n]),Color(col,.35) if i in h.nodes else Color(RIM,.5),2)
-    continue
+   if par<0:continue
    var pi=par%8 if par<48 else 8+(par-48)%16
-   draw_line(at.call(pts[pi]),at.call(pts[n]),col if i in h.nodes else RIM,2)
+   var seg=clip_line(at.call(pts[pi]),at.call(pts[n]),TREE_RECT)
+   if seg.is_empty():continue
+   var on_path=i in hover_path
+   draw_line(seg[0],seg[1],col if i in h.nodes else (Color(IVORY,.75) if on_path else RIM),3 if on_path else 2)
  for b in 6:
   var col=Color.from_hsv(.083+.14*b,.48,.97)
   var pts=tree_points(b)
   for n in 24:
    var i=node_id(b,n)
    var p=at.call(pts[n])
-   if p.x<58 or p.x>876 or p.y<212 or p.y>664:continue
+   var kind=passive(i)
+   var tier=node_tier(kind)
+   var r=([10,15,19][tier])*zoom
+   if not TREE_RECT.grow(-r*1.6).has_point(p):continue
    var owned=i in h.nodes
-   var a2=passive(i)
-   var r=(14 if a2[0]<0 else 10)*zoom
    var rim=col if owned else (IVORY if allowed(i) else RIM)
-   if hitbox(Rect2(p-Vector2.ONE*r*1.4,Vector2.ONE*r*2.8),learn.bind(i),unlearn.bind(i)):
+   if hitbox(Rect2(p-Vector2.ONE*r*1.5,Vector2.ONE*r*3),learn.bind(i),unlearn.bind(i)):
     selected_node=i
     rim=Color.WHITE
-   draw_circle(p,r+2,BLACK)
-   draw_circle(p,r,Color("493044") if owned else BLACK)
-   draw_circle(p,r,rim,false,2)
-   if zoom>0.8:
-    if a2[0]==-2:draw_texture_rect_region(preload("res://art/crowns.png"),Rect2(p-Vector2.ONE*r,Vector2.ONE*r*2),Rect2((a2[1]%4)*16,(a2[1]>>2)*16,16,16),Color.WHITE if owned or allowed(i) else SOFT.darkened(.4))
-    elif a2[0]==-1:crest(a2[1],p,r*2.2,rim)
-    else:label(["AT","PV","CR","TE","CA","AL","PR","MO"][a2[0]],p.x,p.y+5*zoom,13*zoom,rim,r*3)
+   node_frame(p,r,tier,rim,owned)
+   var ink=Color(rim if owned or allowed(i) else Color(rim,.6))
+   if tier==Talents.MINOR:glyph(kind[0],p,r*.72,ink)
+   elif kind[0]==-2:draw_texture_rect_region(preload("res://art/crowns.png"),Rect2(p-Vector2.ONE*r*.8,Vector2.ONE*r*1.6),Rect2((kind[1]%4)*16,(kind[1]>>2)*16,16,16),Color(1,1,1,1 if owned or allowed(i) else .55))
+   else:crest(kind[1],p,r*1.7,ink)
  for b in 6:
   var ang=b*TAU/6.0-PI*.5
-  var p=at.call(Vector2(470,430)+Vector2.from_angle(ang)*58)
-  label(BRANCH[b],p.x,p.y,15,Color.from_hsv(.083+.14*b,.48,.97),140)
- var i=selected_node
- var a3=passive(i)
- panel(900,196,330,250)
- label("COROA" if a3[0]==-2 else ("INSCRIÇÃO" if a3[0]==-1 else "ATRIBUTO"),1065,224,14,GOLD)
- label(CROWNS[a3[1]][0] if a3[0]==-2 else (RUNES[a3[1]] if a3[0]==-1 else STAT[a3[0]]),1065,254,20,IVORY,300)
- para(CROWNS[a3[1]][1] if a3[0]==-2 else (INFO[a3[1]] if a3[0]==-1 else bonus(a3[0],a3[1])),1065,286,296,15)
- label("Aprendida" if i in h.nodes else ("Outra coroa ativa" if rival(i) else ("Custa 1 ponto" if allowed(i) else "Aprenda o nó anterior")),1065,406,15,JADE,300)
- panel(900,456,330,206)
- label("PASSIVAS DE "+JOBS[job].to_upper(),1065,484,14,GOLD,300)
- var line=512
- for row in CLASS_PASSIVES[job]:
-  var on=h.lv>=row[2]
-  label(row[0]+("" if on else "   Nv. "+str(row[2])),1065,line,15,IVORY if on else SOFT,300)
-  para(row[1],1065,line+18,296,13,SOFT if on else RIM)
-  line+=62
- label(str(free_points())+" livres  /  "+str(budget())+" pontos   •   "+str(learned)+" nós",470,676,16,GOLD,520)
+  var p=at.call(origin+Vector2.from_angle(ang)*172)
+  if TREE_RECT.grow(-20).has_point(p):label(BRANCH[b],p.x,p.y,15,Color.from_hsv(.083+.14*b,.48,.97),140)
+ tree_panel()
+ label(str(free_points())+" livres  /  "+str(budget())+" pontos   •   "+str(learned)+" nós",470,692,16,GOLD,520)
  btn("−",78,180,42,zoom_tree.bind(-0.25),false,true,32)
  btn("Centro",126,180,90,reset_tree,false,true,32)
  btn("+",222,180,42,zoom_tree.bind(0.25),false,true,32)
  btn("Restituir",270,180,112,refund,false,true,32)
- label("Roda amplia  •  Clique aprende  •  Botão direito devolve",470,700,13,SOFT,520)
+ label("Arraste para mover  •  Roda amplia no cursor  •  Botão direito devolve",470,712,13,SOFT,560)
+
+# Painel lateral: tipo, efeito, restrição e lore.
+func tree_panel():
+ var i=selected_node
+ var kind=passive(i)
+ var view=Talents.node_view(kind,CROWNS,RUNES,INFO,STAT,bonus(kind[0],kind[1]) if kind[0]>=0 else "")
+ panel(900,170,330,500)
+ var tcol=Color(Talents.TYPE_COLOR[view.type])
+ label(Talents.TYPE_NAME[view.type],1065,200,14,tcol,300)
+ draw_line(Vector2(930,210),Vector2(1200,210),Color("8c6d3f",.8),1)
+ jewel(Vector2(1065,210),4,tcol)
+ label(view.name,1065,240,21,IVORY,300)
+ para(view.bonus,1065,272,296,15,Color("9fd6a0") if view.type==Talents.KEYSTONE else SOFT)
+ var y=272+40
+ if view.penalty!="":
+  label("RESTRIÇÃO",1065,y+26,13,Color("d2543f"),300)
+  para(view.penalty,1065,y+48,296,15,Color("e0a07a"))
+  y+=90
+ if view.flavor!="":
+  draw_line(Vector2(950,y+40),Vector2(1180,y+40),Color("8c6d3f",.5),1)
+  para('"'+view.flavor+'"',1065,y+64,290,14,Color("8e8299"))
+ label("Aprendida" if i in h.nodes else ("Outra coroa ativa" if rival(i) else ("Custa 1 ponto" if allowed(i) else "Aprenda o nó anterior")),1065,600,15,JADE if allowed(i) or i in h.nodes else Color("b08070"),300)
+ label("PASSIVAS DE "+JOBS[job].to_upper(),1065,626,13,GOLD,300)
+ var got=[]
+ for row in CLASS_PASSIVES[job]:got.append(row[0] if h.lv>=row[2] else row[0]+" (Nv. "+str(row[2])+")")
+ para("   •   ".join(got),1065,646,296,12,SOFT)
 
 func specialize(i):
  h.branch=i

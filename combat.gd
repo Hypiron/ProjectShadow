@@ -102,6 +102,10 @@ func hurt(amount: float):
 		return
 	if modded("c4") and p.hp<p.maxhp*.35:amount*=.82
 	if modded("p_guard") and p.hp<p.maxhp*.5:amount*=.92
+	if modded("k_void"):
+		# 35% do golpe vira sangramento lento em vez de dano imediato.
+		p.rot=p.get("rot",0.0)+amount*.35
+		amount*=.65
 	if modded("c19") and p.moving:amount*=.9
 	if modded("c2"):p.cd[2]=maxf(0,p.cd[2]-.6)
 	var dmg = maxi(1,roundi(amount*stats.get("taken",1.0)*scale_damage))
@@ -132,6 +136,7 @@ func hit(e: Dictionary, amount: float, color: Color):
 	if e.fracture>0:amount*=1.22
 	if e.mark>0:amount*=1.16
 	var dist=e.pos.distance_to(p.pos)
+	if modded("k_eye"):amount*=1.35 if dist>260 else (.70 if dist<140 else 1.0)
 	if modded("p_slowed") and e.slow>0:amount*=1.12
 	if modded("p_marked") and e.mark>0:amount*=1.10
 	if modded("p_cursed") and e.curse>0:amount*=1.10
@@ -468,6 +473,11 @@ func controls(dt: float, dir: Vector2, aim: Vector2, keys: Array):
 	p.inv = maxf(0,p.inv-dt)
 	p.cast = maxf(0,p.cast-dt)
 	p.mp = minf(100,p.mp+dt*(12 if modded("c14") and p.mp<30 else 7))
+	if modded("k_flesh"):heal(p.maxhp*.02*dt)
+	if p.get("rot",0.0)>0:
+		var bleed=minf(p.rot,p.maxhp*.08*dt+6*dt)
+		p.rot-=bleed
+		p.hp=maxf(1,p.hp-bleed)
 	p.attack = 1-p.cd[0]/p.interval if p.cd[0]>0 else (1-p.cast/0.26 if p.cast>0 else 0.0)
 	if aim.length_squared()>0.001:
 		aim_dir = aim.normalized()

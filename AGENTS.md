@@ -66,9 +66,17 @@ Decisões travadas no documento de design, já no código:
 Passivas de classe: `CLASS_PASSIVES` em forge.gd, três por classe, liberadas nos níveis 3, 12 e 22.
 Cada uma empurra um mod `p_<chave>` para `result.mods`; combat.gd lê esses mods em `hit` e no abate.
 Para criar uma, acrescente a linha e trate a chave nos dois lugares.
-Aba de talentos (main.gd, `talents`): mapa único com os seis ramos em roda, zoom por roda do mouse,
-teclas + e −, e botões − / Centro / +. `tree_points(b)` dá as posições de um ramo; nós fora da
-área de desenho são descartados. A coluna direita mostra o nó selecionado e as passivas da classe.
+Aba de talentos (main.gd, `talents`): tudo vive dentro de `TREE_RECT`. Linhas passam por
+`clip_line` (Liang-Barsky) e nós fora do retângulo são descartados, então nada invade as abas nem o
+painel lateral. Arraste com o botão esquerdo ou do meio, roda amplia centrada no cursor
+(`zoom_tree(step,foco)`), e `clamp_pan` impede o jogador de se perder longe do centro.
+Hierarquia: atributo (círculo simples + glifo vetorial em `glyph`), notável (círculo ornamentado
+com pontas) e pedra-chave (losango com aura quando alocada), decidida por `node_tier`.
+Dados em talents.gd: glifos, pedras-chave (nome, bônus, restrição, lore, chave mecânica) e lore das
+notáveis. A UI nunca escreve texto de talento: pede a `Talents.node_view`.
+As seis pedras-chave são a última coroa de cada ramo; o efeito entra por `Talents.keystone_mod`,
+que forge.gd empurra para `result.mods` como `k_iron`, `k_flesh`, `k_eye`, `k_void`, `k_pulse` e
+`k_orbit`, lidos em combat.gd.
 
 ## Atalhos
 Todo atalho vive em keybinds.gd, no padrão de Path of Exile 2: WASD anda, Espaço esquiva,
@@ -79,7 +87,10 @@ main.gd não cita tecla nenhuma. Para remapear, troque só a lista em keybinds.g
 no slot do HUD acompanha sozinho.
 
 ## HUD
-Faixa inferior de 102 px no estilo PoE 2: orbe de vida à esquerda (com o anel de guarda por fora),
+A faixa inferior não tem fundo: o cenário aparece atrás, e o cabeçalho do ato e o rótulo das
+técnicas usam `outlined()` (texto com contorno preto) em vez de caixa. No lugar da lista de
+atalhos há um botão de menu compacto no centro. `CAM_ZOOM` em display.gd afasta a câmera (0,82).
+Estilo PoE 2: orbe de vida à esquerda (com o anel de guarda por fora),
 orbe de éter à direita, seis slots quadrados ao centro com moldura de bronze velho (#8c6d3f),
 tecla no canto, custo de éter no rodapé e varredura radial de recarga (`sweep`). Os orbes usam
 `orb()`, com líquido que oscila e aro ornamentado. Tooltip do slot nasce centralizado acima da

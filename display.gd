@@ -1,5 +1,7 @@
 extends "res://journey.gd"
 const Keybinds=preload("res://keybinds.gd")
+# Afastamento da câmera: 1.0 é o enquadramento antigo, menor afasta.
+const CAM_ZOOM=0.82
 const GOLD=Color("d7af70")
 const IVORY=Color("f3e4c9")
 const SOFT=Color("bcb3b2")
@@ -36,6 +38,12 @@ func panel(x,y,w,b,col=Color("0d0a12f2"),edge=null):
  draw_polyline(loop,Color(c,.62),2)
  draw_polyline(loop,Color(0,0,0,.5),1)
  return Rect2(x,y,w,b)
+
+# Texto com contorno preto: legível sobre o cenário, sem precisar de caixa atrás.
+func outlined(s,x,y,size=17,col=IVORY,width=550,align=1):
+ for o in [Vector2(-1,0),Vector2(1,0),Vector2(0,-1),Vector2(0,1),Vector2(-1,-1),Vector2(1,-1),Vector2(-1,1),Vector2(1,1)]:
+  label(s,x+o.x,y+o.y,size,Color(0,0,0,.92*col.a),width,align)
+ label(s,x,y,size,col,width,align)
 
 func label(s,x,y,size=17,col=IVORY,width=550,align=1):
  var pos=Vector2(x-width*align*.5,y)
@@ -143,13 +151,13 @@ func item_icon(o,pos,sz):
 
 func world():
  var p=fight.p
- var offset=CENTER-iso(p.pos)
- draw_set_transform(offset)
+ var offset=CENTER-iso(p.pos)*CAM_ZOOM
+ draw_set_transform(offset,0,Vector2.ONE*CAM_ZOOM)
  land.paint(self,p.pos)
  fight.Ink.floor_pass(self,fight)
  draw_set_transform(Vector2.ZERO)
  for i in 3:
-  var q=iso(land.shrines[i])+offset
+  var q=iso(land.shrines[i])*CAM_ZOOM+offset
   if i in h.visited:
    draw_circle(q,8,RIM)
    continue
@@ -157,7 +165,7 @@ func world():
   box(q.x-12,q.y-19,24,20,BLACK,GOLD)
   jewel(q-Vector2(0,39+sin(age*2)*4),12,GOLD)
   label("V   "+("Relicário" if quest.goal==5 else "Vestígio"),q.x,q.y-63,14,GOLD,140)
- var dest=iso(land.exit_pos)+offset
+ var dest=iso(land.exit_pos)*CAM_ZOOM+offset
  var co=JADE if finished() else SOFT
  for i in 4:
   draw_arc(dest-Vector2(0,51),38+i*4,age+i,age+5+i,40,Color(co,.6),2,true)
@@ -166,7 +174,7 @@ func world():
  units.append(p)
  units.sort_custom(func(a,b):return a.pos.y<b.pos.y)
  for u in units:
-  var loc=iso(u.pos)+offset
+  var loc=iso(u.pos)*CAM_ZOOM+offset
   if not Rect2(-110,-60,1500,960).has_point(loc):continue
   var player=u==p
   var k=job if player else u.kind+6
@@ -195,7 +203,7 @@ func world():
   if player:avatar(loc,offset)
   else:
    # Escala do guia: comum 0,75-0,9x; elite 1,1-1,25x; chefe 1,6-1,8x do jogador.
-   var mag=1.7 if u.kind==5 else (1.18 if marked else 0.86)
+   var mag=(1.7 if u.kind==5 else (1.18 if marked else 0.86))*CAM_ZOOM
    sprite(k,loc,u.face,u.moving,u.attack,u.flash,mag,tint)
   if not player:
    var z=loc.y-(158 if u.kind==5 else (111 if marked or k in [8,10] else 79))
@@ -224,7 +232,7 @@ func world():
  var taken=[]
  for i in h.drops.size():
   var d=h.drops[i]
-  var loc=iso(d.pos)+offset
+  var loc=iso(d.pos)*CAM_ZOOM+offset
   var color=TONES[d.item.q]
   draw_circle(loc,14,Color(BLACK,.86))
   draw_arc(loc,15,0,TAU,24,color,1.4)
@@ -315,12 +323,9 @@ func sweep(center:Vector2,radius:float,frac:float):
 
 func hud():
  var p=fight.p
- box(14,15,383,97,Color("080811e8"),RIM)
- box(18,19,375,89,Color.TRANSPARENT,Color("46313a"))
- for x in [14,397]:
-  for y in [15,112]:jewel(Vector2(x,y),4,GOLD)
- label("ATO "+str(act+1)+"   /   "+str(h.zone%8+1)+" DE 8    •    "+JOBS[job]+"  "+str(h.lv) if not h.depth else "FOSSO     /     "+str(h.depth),29,40,14,GOLD,350,0)
- label(quest.name,29,68,19,IVORY,350,0)
+
+ outlined("ATO "+str(act+1)+"   /   "+str(h.zone%8+1)+" DE 8    •    "+JOBS[job]+"  "+str(h.lv) if not h.depth else "FOSSO     /     "+str(h.depth),29,40,14,GOLD,350,0)
+ outlined(quest.name,29,68,19,IVORY,350,0)
  label(objective(),29,93,15,JADE,354,0)
  if free_points()>0:label("T    "+str(free_points())+" pontos livres",25,140,15,GOLD,240,0)
  if h.lv>=5 and h.branch<0:label("B    Escolha sua vocação",25,161,15,IVORY,300,0)
@@ -342,9 +347,7 @@ func hud():
   for n in 8:draw_rect(Rect2(n*7,n*7,1280-n*14,720-n*14),Color(.65,0,.03,(.28-n*.03)*(.75+.25*sin(age*6))),false,7)
  var dim=HUD_DIMMED if big_warning() else 1.0
  # Base ancorada: orbes nas pontas, barra de ações no centro.
- draw_rect(Rect2(0,618,1280,102),Color(.02,.016,.03,.74*dim))
- draw_line(Vector2(0,618),Vector2(1280,618),Color("8c6d3f",.55*dim),2)
- draw_line(Vector2(0,621),Vector2(1280,621),Color(0,0,0,.6*dim),1)
+ draw_line(Vector2(372,630),Vector2(908,630),Color("8c6d3f",.45*dim),1)
  var sel=-1
  # Esquerda: vida, com o anel de éter de guarda por fora.
  orb(Vector2(100,660),46,float(p.hp)/maxf(1,p.maxhp),Color("b01028"),Color("c7343f"),dim)
@@ -376,8 +379,13 @@ func hud():
   if j==5:label("×"+str(p.pots),x+18,650,12,Color(IVORY,dim),30)
  box(410,626,460,3,Color(RIM,dim))
  box(410,626,460.0 if h.lv==MAX_LEVEL else 460.0*h.xp/req_xp(),3,Color("c9a357",dim))
- label("I Bolsa   P Passivas   C Vocação   B Inscrições",300,714,12,Color(SOFT,dim),300)
- label("V Usar   G Coletar   J Crônica   Tab Mapa",980,714,12,Color(SOFT,dim),300)
+ # Botão de menu compacto no lugar da lista de atalhos.
+ var mrect=Rect2(604,702,72,18)
+ var mon=mrect.has_point(mouse)
+ draw_rect(mrect,Color(.03,.025,.04,.8*dim))
+ draw_rect(mrect,Color("8c6d3f",(1.0 if mon else .7)*dim),false,1)
+ for i in 3:draw_rect(Rect2(614,707+i*4,12,2),Color("c9a357",dim))
+ outlined("MENU",648,716,12,Color(IVORY,dim),56)
  if toast>0:
   box(146,532,988,38,Color("07070cda"))
   label(message,640,558,16,GOLD,968)
@@ -462,7 +470,7 @@ func avatar(loc,offset):
   var center=loc-Vector2(0,122+u*54)
   draw_texture_rect_region(omens,Rect2(center-Vector2(120,96),Vector2(240,192)),Rect2(mini(15,int(u*16))*160,job*128,160,128))
  if m.strike==2 and job in [1,3]:
-  var destination=iso(fight.aim_point())+offset
+  var destination=iso(fight.aim_point())*CAM_ZOOM+offset
   fight.Ink.mark(self,21,destination,233*2.16*fight.stats.area*(1.3 if fight.modded("eclipse") else 1.),0.,Color(fight.TINT[job],.78))
   jewel(destination,7,fight.TINT[job])
  var facing_vector=iso(fight.aim_dir)
